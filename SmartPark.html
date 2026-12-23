@@ -86,26 +86,45 @@
         }
 
         input[type="text"],
+        input[type="tel"],
         input[type="number"],
         input[type="date"],
         input[type="time"],
         select {
             width: 100%;
             padding: 11px;
-            border: 1px solid #ddd;
+            min-height: 40px;
+            border: 1px solid #767676;
             border-radius: 6px;
             font-size: 14px;
-            transition: all 0.3s;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus-visible,
+        input[type="tel"]:focus-visible,
+        input[type="number"]:focus-visible,
+        input[type="date"]:focus-visible,
+        input[type="time"]:focus-visible,
+        select:focus-visible,
+        input[type="range"]:focus-visible,
+        button:focus-visible,
+        .chip:focus-visible {
+            outline: 3px solid #1e3c72;
+            outline-offset: 2px;
         }
 
         input[type="text"]:focus,
+        input[type="tel"]:focus,
         input[type="number"]:focus,
         input[type="date"]:focus,
         input[type="time"]:focus,
         select:focus {
-            outline: none;
             border-color: #2a5298;
             box-shadow: 0 0 8px rgba(42, 82, 152, 0.2);
+        }
+
+        input[aria-invalid="true"] {
+            border-color: #c62828;
         }
 
         .slider-group {
@@ -124,8 +143,8 @@
             height: 6px;
             border-radius: 3px;
             background: #ddd;
-            outline: none;
             -webkit-appearance: none;
+            accent-color: #2a5298;
         }
 
         input[type="range"]::-webkit-slider-thumb {
@@ -152,6 +171,7 @@
         .btn-primary {
             width: 100%;
             padding: 13px;
+            min-height: 44px;
             background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
             color: white;
             border: none;
@@ -159,7 +179,7 @@
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: transform 0.2s, box-shadow 0.2s;
         }
 
         .btn-primary:hover {
@@ -169,17 +189,24 @@
 
         .btn-secondary {
             padding: 10px 15px;
+            min-height: 36px;
             background: #f0f0f0;
             color: #1e3c72;
-            border: 1px solid #ddd;
+            border: 1px solid #bdbdbd;
             border-radius: 6px;
             cursor: pointer;
             font-weight: 600;
-            transition: all 0.3s;
+            transition: background-color 0.2s, color 0.2s, border-color 0.2s;
         }
 
         .btn-secondary:hover {
             background: #e0e0e0;
+        }
+
+        .btn-secondary[aria-pressed="true"] {
+            background: #2a5298;
+            color: white;
+            border-color: #2a5298;
         }
 
         .filter-chips {
@@ -192,13 +219,17 @@
         .chip {
             display: inline-flex;
             align-items: center;
+            gap: 4px;
             padding: 8px 12px;
+            min-height: 36px;
             background: #f0f0f0;
-            border: 1px solid #ddd;
+            color: #1e3c72;
+            border: 1px solid #bdbdbd;
             border-radius: 20px;
             font-size: 13px;
+            font-family: inherit;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: background-color 0.2s, color 0.2s, border-color 0.2s;
         }
 
         .chip:hover {
@@ -226,16 +257,20 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #999;
+            text-align: center;
+            padding: 20px;
+            color: #4a5568;
             font-style: italic;
             margin-bottom: 25px;
-            border: 1px solid #ddd;
+            border: 1px solid #bdbdbd;
         }
 
         .results-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
             margin-bottom: 20px;
             padding-bottom: 15px;
             border-bottom: 2px solid #e0e0e0;
@@ -263,8 +298,7 @@
             border: 1px solid #e0e0e0;
             border-radius: 10px;
             overflow: hidden;
-            transition: all 0.3s;
-            cursor: pointer;
+            transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
         }
 
         .parking-card:hover {
@@ -311,11 +345,11 @@
         }
 
         .availability-label .available {
-            color: #4caf50;
+            color: #2e7d32;
         }
 
         .availability-label .total {
-            color: #666;
+            color: #595959;
         }
 
         .progress-bar {
@@ -347,7 +381,7 @@
         .info-label {
             font-size: 11px;
             text-transform: uppercase;
-            color: #999;
+            color: #595959;
             font-weight: 700;
         }
 
@@ -367,7 +401,7 @@
 
         .price-label {
             font-size: 11px;
-            color: #999;
+            color: #595959;
             text-transform: uppercase;
         }
 
@@ -393,6 +427,23 @@
             border: 1px solid #a5d6a7;
         }
 
+        .card-rating {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .card-rating-value {
+            font-size: 14px;
+            color: #595959;
+        }
+
+        .card-reviews-note {
+            font-size: 12px;
+            color: #595959;
+        }
+
         .card-actions {
             display: flex;
             gap: 10px;
@@ -401,6 +452,7 @@
         .btn-book {
             flex: 1;
             padding: 10px;
+            min-height: 40px;
             background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
             color: white;
             border: none;
@@ -408,12 +460,62 @@
             cursor: pointer;
             font-weight: 600;
             font-size: 14px;
-            transition: all 0.3s;
+            transition: transform 0.2s, box-shadow 0.2s;
         }
 
-        .btn-book:hover {
+        .btn-book:hover:not(:disabled) {
             transform: translateY(-2px);
             box-shadow: 0 3px 10px rgba(42, 82, 152, 0.3);
+        }
+
+        .btn-book:disabled {
+            background: #6b7280;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .feedback-banner {
+            display: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .feedback-banner.visible {
+            display: block;
+        }
+
+        .feedback-success {
+            background: #e8f5e9;
+            color: #1b5e20;
+            border: 1px solid #81c784;
+        }
+
+        .feedback-error {
+            background: #ffebee;
+            color: #b71c1c;
+            border: 1px solid #e57373;
+        }
+
+        .booking-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .booking-actions .btn-primary {
+            flex: 1;
+            padding: 15px;
+        }
+
+        .rate-comparison {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #1b5e20;
+            font-weight: 600;
         }
 
         .booking-panel {
@@ -429,11 +531,12 @@
             display: block;
         }
 
-        .booking-panel h3 {
+        .booking-panel h2 {
             color: #1e3c72;
             margin-bottom: 20px;
             border-bottom: 2px solid #2a5298;
             padding-bottom: 10px;
+            font-size: 20px;
         }
 
         .booking-form {
@@ -516,9 +619,28 @@
         }
 
         .empty-state {
+            grid-column: 1 / -1;
             text-align: center;
             padding: 40px;
-            color: #999;
+            color: #595959;
+        }
+
+        @media (pointer: coarse) {
+            .btn-secondary,
+            .chip,
+            .btn-book {
+                min-height: 44px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
         }
 
         @media (max-width: 1024px) {
@@ -549,128 +671,139 @@
 <body>
     <div class="container">
         <header>
-            <h1><span style="font-size: 28px;">🅿️</span>SmartPark</h1>
+            <h1><span aria-hidden="true" style="font-size: 28px;">🅿️</span>SmartPark</h1>
             <p class="subtitle">Intelligent Parking Availability & Booking Interface - Find, Reserve & Park with Confidence</p>
         </header>
 
-        <div class="main-grid">
-            <!-- Sidebar -->
-            <div class="sidebar">
-                <h2>🔍 Search Parking</h2>
+        <main>
+            <div class="main-grid">
+                <!-- Sidebar -->
+                <aside class="sidebar" aria-label="Search filters">
+                    <h2><span aria-hidden="true">🔍</span> Search Parking</h2>
 
-                <div class="form-section">
-                    <div class="form-group">
-                        <label for="location">📍 Location/Area</label>
-                        <input type="text" id="location" placeholder="Enter area name...">
+                    <search>
+                        <form id="searchForm" class="form-section" novalidate>
+                            <div class="form-group">
+                                <label for="location"><span aria-hidden="true">📍</span> Location/Area</label>
+                                <input type="text" id="location" name="location" placeholder="Enter area name..." autocorrect="off" autocapitalize="none" spellcheck="false">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="date"><span aria-hidden="true">📅</span> Date</label>
+                                <input type="date" id="date" name="date">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="entryTime"><span aria-hidden="true">⏱️</span> Entry Time</label>
+                                <input type="time" id="entryTime" name="entryTime">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="exitTime"><span aria-hidden="true">🕐</span> Exit Time</label>
+                                <input type="time" id="exitTime" name="exitTime">
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-value">
+                                    <label for="maxPrice"><span aria-hidden="true">💰</span> Max Hourly Price:</label>
+                                    <span id="priceValue" style="font-weight: 600; color: #2a5298;">₹500/hr</span>
+                                </div>
+                                <input type="range" id="maxPrice" name="maxPrice" min="25" max="500" value="500" step="25">
+                            </div>
+
+                            <button type="submit" class="btn-primary">Search Parking</button>
+                        </form>
+                    </search>
+
+                    <div class="form-section">
+                        <h3 style="color: #1e3c72; font-size: 14px; margin-bottom: 10px;"><span aria-hidden="true">🎁</span> Amenities</h3>
+                        <div class="filter-chips" id="amenityChips" role="group" aria-label="Filter by amenities"></div>
                     </div>
 
-                    <div class="form-group">
-                        <label for="date">📅 Date</label>
-                        <input type="date" id="date">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="entryTime">⏱️ Entry Time</label>
-                        <input type="time" id="entryTime">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="exitTime">🕐 Exit Time</label>
-                        <input type="time" id="exitTime">
-                    </div>
-
-                    <div class="slider-group">
-                        <div class="slider-value">
-                            <label>💰 Max Price: </label>
-                            <span id="priceValue" style="font-weight: 600; color: #2a5298;">₹500</span>
+                    <div class="form-section">
+                        <h3 style="color: #1e3c72; font-size: 14px; margin-bottom: 10px;"><span aria-hidden="true">ℹ️</span> Info</h3>
+                        <div style="background: #f0f4ff; padding: 12px; border-radius: 6px; font-size: 13px; color: #1e3c72;">
+                            <span aria-hidden="true">📍</span> <strong>Current Location:</strong> Sector 5, Downtown<br>
+                            <span aria-hidden="true">🕐</span> <strong>Current Time:</strong> <span id="currentTime"></span>
                         </div>
-                        <input type="range" id="maxPrice" min="50" max="500" value="500" step="25" onchange="updatePrice()">
+                    </div>
+                </aside>
+
+                <!-- Main Content -->
+                <section class="main-content" aria-label="Parking results">
+                    <div class="map-container" role="img" aria-label="Simulated parking map placeholder; live map integration is not yet available">
+                        <span aria-hidden="true">🗺️</span> Map Preview (Simulated — Live Map Coming Soon)
                     </div>
 
-                    <button class="btn-primary" onclick="searchParking()">Search Parking</button>
-                </div>
+                    <div id="statusMessage" class="feedback-banner" role="status" aria-live="polite" aria-atomic="true"></div>
 
-                <div class="form-section">
-                    <h3 style="color: #1e3c72; font-size: 14px; margin-bottom: 10px;">🎁 Amenities</h3>
-                    <div class="filter-chips" id="amenityChips"></div>
-                </div>
-
-                <div class="form-section">
-                    <h3 style="color: #1e3c72; font-size: 14px; margin-bottom: 10px;">ℹ️ Info</h3>
-                    <div style="background: #f0f4ff; padding: 12px; border-radius: 6px; font-size: 13px; color: #1e3c72;">
-                        📍 <strong>Current Location:</strong> Sector 5, Downtown<br>
-                        🕐 <strong>Current Time:</strong> <span id="currentTime"></span>
+                    <div class="results-header">
+                        <div class="results-count" id="resultCount" aria-live="polite" aria-atomic="true"><span aria-hidden="true">📌</span> Click Search to find parking</div>
+                        <div class="sort-controls" role="group" aria-label="Sort results">
+                            <button type="button" id="sortDistanceBtn" class="btn-secondary" aria-pressed="false"><span aria-hidden="true">📏</span> Distance</button>
+                            <button type="button" id="sortPriceBtn" class="btn-secondary" aria-pressed="false"><span aria-hidden="true">💰</span> Price</button>
+                        </div>
                     </div>
-                </div>
+
+                    <div id="parkingResults" class="parking-grid"></div>
+                </section>
             </div>
 
-            <!-- Main Content -->
-            <div class="main-content">
-                <div class="map-container">
-                    🗺️ Interactive Map - Parking Locations
-                </div>
-
-                <div class="results-header">
-                    <div class="results-count" id="resultCount">📌 Click Search to find parking</div>
-                    <div class="sort-controls">
-                        <button class="btn-secondary" onclick="sortBy('distance')">📏 Distance</button>
-                        <button class="btn-secondary" onclick="sortBy('price')">💰 Price</button>
+            <!-- Booking Panel -->
+            <section class="booking-panel" id="bookingPanel" aria-labelledby="bookingHeading">
+                <h2 id="bookingHeading" tabindex="-1"><span aria-hidden="true">🎫</span> Complete Your Booking</h2>
+                <div id="bookingError" class="feedback-banner feedback-error" role="alert" aria-live="assertive"></div>
+                <form id="bookingForm" novalidate>
+                    <div class="booking-form">
+                        <div class="form-group">
+                            <label for="bookingSpot">Parking Spot</label>
+                            <input type="text" id="bookingSpot" name="bookingSpot" readonly style="background: #f0f0f0;">
+                        </div>
+                        <div class="form-group">
+                            <label for="vehicleNo">Vehicle Number <span aria-hidden="true">*</span></label>
+                            <input type="text" id="vehicleNo" name="vehicleNo" placeholder="DL-01-AB-1234" required autocorrect="off" autocapitalize="characters" spellcheck="false">
+                        </div>
+                        <div class="form-group">
+                            <label for="bookingName">Name <span aria-hidden="true">*</span></label>
+                            <input type="text" id="bookingName" name="bookingName" placeholder="Your name" required autocomplete="name">
+                        </div>
+                        <div class="form-group">
+                            <label for="bookingPhone">Phone <span aria-hidden="true">*</span></label>
+                            <input type="tel" id="bookingPhone" name="bookingPhone" placeholder="(555) 123-4567" required autocomplete="tel" inputmode="tel">
+                        </div>
                     </div>
-                </div>
 
-                <div id="parkingResults"></div>
-            </div>
-        </div>
+                    <div class="booking-summary">
+                        <div class="summary-item">
+                            <span class="summary-label">Entry Time:</span>
+                            <span class="summary-value" id="summaryEntry">---</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Exit Time:</span>
+                            <span class="summary-value" id="summaryExit">---</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Duration:</span>
+                            <span class="summary-value" id="summaryDuration">---</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Rate:</span>
+                            <span class="summary-value" id="summaryRate">---</span>
+                        </div>
+                        <div class="total-cost">
+                            <span class="total-cost-label">Total Cost:</span>
+                            <span class="total-cost-value" id="summaryTotal">₹0</span>
+                        </div>
+                        <div class="rate-comparison" id="dailyRateHint" hidden></div>
+                    </div>
 
-        <!-- Booking Panel -->
-        <div class="booking-panel" id="bookingPanel">
-            <h3>🎫 Complete Your Booking</h3>
-            <div class="booking-form">
-                <div class="form-group">
-                    <label>Parking Spot</label>
-                    <input type="text" id="bookingSpot" readonly style="background: #f0f0f0;">
-                </div>
-                <div class="form-group">
-                    <label>Vehicle Number</label>
-                    <input type="text" id="vehicleNo" placeholder="DL-01-AB-1234">
-                </div>
-                <div class="form-group">
-                    <label>Name</label>
-                    <input type="text" id="bookingName" placeholder="Your name">
-                </div>
-                <div class="form-group">
-                    <label>Phone</label>
-                    <input type="text" id="bookingPhone" placeholder="(555) 123-4567">
-                </div>
-            </div>
-
-            <div class="booking-summary">
-                <div class="summary-item">
-                    <span class="summary-label">Entry Time:</span>
-                    <span class="summary-value" id="summaryEntry">---</span>
-                </div>
-                <div class="summary-item">
-                    <span class="summary-label">Exit Time:</span>
-                    <span class="summary-value" id="summaryExit">---</span>
-                </div>
-                <div class="summary-item">
-                    <span class="summary-label">Duration:</span>
-                    <span class="summary-value" id="summaryDuration">---</span>
-                </div>
-                <div class="summary-item">
-                    <span class="summary-label">Rate:</span>
-                    <span class="summary-value" id="summaryRate">---</span>
-                </div>
-                <div class="total-cost">
-                    <span class="total-cost-label">Total Cost:</span>
-                    <span class="total-cost-value" id="summaryTotal">₹0</span>
-                </div>
-            </div>
-
-            <button class="btn-primary" style="margin-top: 20px; width: 100%; padding: 15px;" onclick="confirmBooking()">
-                ✓ Confirm Booking
-            </button>
-        </div>
+                    <div class="booking-actions">
+                        <button type="submit" class="btn-primary"><span aria-hidden="true">✓</span> Confirm Booking</button>
+                        <button type="button" id="cancelBookingBtn" class="btn-secondary">Cancel</button>
+                    </div>
+                </form>
+            </section>
+        </main>
     </div>
 
     <script>
@@ -747,138 +880,349 @@
 
         let selectedAmenities = [];
         let currentBooking = null;
+        let currentSort = null;
+        let bookings = [];
+        let bookingSequence = 1;
+        let clockIntervalId = null;
 
         document.addEventListener('DOMContentLoaded', function() {
             initializeDate();
+            initializeTimes();
             initializeAmenities();
+            bindEvents();
+            updatePrice();
             updateCurrentTime();
-            setInterval(updateCurrentTime, 1000);
+            if (clockIntervalId !== null) {
+                clearInterval(clockIntervalId);
+            }
+            clockIntervalId = setInterval(updateCurrentTime, 1000);
         });
 
+        window.addEventListener('beforeunload', function() {
+            if (clockIntervalId !== null) {
+                clearInterval(clockIntervalId);
+                clockIntervalId = null;
+            }
+        });
+
+        function bindEvents() {
+            document.getElementById('searchForm').addEventListener('submit', function(event) {
+                event.preventDefault();
+                searchParking();
+            });
+
+            document.getElementById('maxPrice').addEventListener('input', updatePrice);
+
+            document.getElementById('sortDistanceBtn').addEventListener('click', function() {
+                sortBy('distance');
+            });
+
+            document.getElementById('sortPriceBtn').addEventListener('click', function() {
+                sortBy('price');
+            });
+
+            document.getElementById('entryTime').addEventListener('input', handleScheduleChange);
+            document.getElementById('exitTime').addEventListener('input', handleScheduleChange);
+            document.getElementById('date').addEventListener('input', handleScheduleChange);
+            document.getElementById('entryTime').addEventListener('change', handleScheduleChange);
+            document.getElementById('exitTime').addEventListener('change', handleScheduleChange);
+            document.getElementById('date').addEventListener('change', handleScheduleChange);
+
+            document.getElementById('bookingForm').addEventListener('submit', function(event) {
+                event.preventDefault();
+                confirmBooking();
+            });
+
+            document.getElementById('cancelBookingBtn').addEventListener('click', closeBookingPanel);
+
+            ['vehicleNo', 'bookingName', 'bookingPhone'].forEach(function(fieldId) {
+                document.getElementById(fieldId).addEventListener('input', function(event) {
+                    event.target.removeAttribute('aria-invalid');
+                });
+            });
+        }
+
+        function formatLocalDate(date) {
+            const year = String(date.getFullYear());
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return year + '-' + month + '-' + day;
+        }
+
+        function formatMinutesAsTime(totalMinutes) {
+            const hours = Math.floor(totalMinutes / 60);
+            const minutes = totalMinutes % 60;
+            return String(hours).padStart(2, '0') + ':' + String(minutes).padStart(2, '0');
+        }
+
+        function getDefaultTimes(now) {
+            const current = now instanceof Date ? now : new Date();
+            const nowMinutes = current.getHours() * 60 + current.getMinutes();
+            const maxEndMinutes = 23 * 60 + 59;
+            let entryMinutes = nowMinutes;
+            let exitMinutes = nowMinutes + 120;
+
+            if (exitMinutes > maxEndMinutes) {
+                exitMinutes = maxEndMinutes;
+                entryMinutes = Math.min(nowMinutes, exitMinutes - 60);
+            }
+
+            return {
+                entryTime: formatMinutesAsTime(entryMinutes),
+                exitTime: formatMinutesAsTime(exitMinutes)
+            };
+        }
+
         function initializeDate() {
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('date').value = today;
+            const today = formatLocalDate(new Date());
+            const dateInput = document.getElementById('date');
+            dateInput.value = today;
+            dateInput.min = today;
+        }
+
+        function initializeTimes() {
+            const defaults = getDefaultTimes(new Date());
+            document.getElementById('entryTime').value = defaults.entryTime;
+            document.getElementById('exitTime').value = defaults.exitTime;
         }
 
         function initializeAmenities() {
             const container = document.getElementById('amenityChips');
-            container.innerHTML = amenities.map(a => `
-                <div class="chip" onclick="toggleAmenity(${a.id}, this)">${a.emoji} ${a.name}</div>
-            `).join('');
+            container.textContent = '';
+            amenities.forEach(function(amenity) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'chip';
+                button.setAttribute('aria-pressed', 'false');
+
+                const emojiSpan = document.createElement('span');
+                emojiSpan.setAttribute('aria-hidden', 'true');
+                emojiSpan.textContent = amenity.emoji;
+
+                button.appendChild(emojiSpan);
+                button.appendChild(document.createTextNode(' ' + amenity.name));
+                button.addEventListener('click', function() {
+                    toggleAmenity(amenity.id, button);
+                });
+                container.appendChild(button);
+            });
         }
 
         function toggleAmenity(id, element) {
-            element.classList.toggle('active');
-            if (selectedAmenities.includes(id)) {
+            const isSelected = selectedAmenities.includes(id);
+            if (isSelected) {
                 selectedAmenities = selectedAmenities.filter(a => a !== id);
             } else {
                 selectedAmenities.push(id);
             }
+            const nextState = !isSelected;
+            element.classList.toggle('active', nextState);
+            element.setAttribute('aria-pressed', String(nextState));
         }
 
         function updatePrice() {
-            const value = document.getElementById('maxPrice').value;
-            document.getElementById('priceValue').textContent = '₹' + value;
+            const slider = document.getElementById('maxPrice');
+            const parsed = parseInt(slider.value, 10);
+            const value = Number.isFinite(parsed) ? parsed : 500;
+            document.getElementById('priceValue').textContent = '₹' + value + '/hr';
         }
 
         function updateCurrentTime() {
             const now = new Date();
-            document.getElementById('currentTime').textContent = 
+            document.getElementById('currentTime').textContent =
                 now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
         }
 
+        function showStatusMessage(message, type) {
+            const banner = document.getElementById('statusMessage');
+            banner.textContent = message;
+            banner.className = 'feedback-banner visible ' + (type === 'error' ? 'feedback-error' : 'feedback-success');
+        }
+
+        function clearStatusMessage() {
+            const banner = document.getElementById('statusMessage');
+            banner.textContent = '';
+            banner.className = 'feedback-banner';
+        }
+
+        function showBookingError(message, focusEl) {
+            const errorBox = document.getElementById('bookingError');
+            errorBox.textContent = message;
+            errorBox.classList.add('visible');
+            if (focusEl && typeof focusEl.focus === 'function') {
+                focusEl.setAttribute('aria-invalid', 'true');
+                focusEl.focus();
+            }
+        }
+
+        function clearBookingError() {
+            const errorBox = document.getElementById('bookingError');
+            errorBox.textContent = '';
+            errorBox.classList.remove('visible');
+            ['date', 'entryTime', 'exitTime', 'vehicleNo', 'bookingName', 'bookingPhone'].forEach(function(id) {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.removeAttribute('aria-invalid');
+                }
+            });
+        }
+
         function searchParking() {
-            const location = document.getElementById('location').value;
-            const maxPrice = parseInt(document.getElementById('maxPrice').value);
-            
-            let results = parkingLots;
-            
+            clearStatusMessage();
+            const location = document.getElementById('location').value.trim().toLowerCase();
+            const maxPriceRaw = parseInt(document.getElementById('maxPrice').value, 10);
+            const maxPrice = Number.isFinite(maxPriceRaw) ? maxPriceRaw : Infinity;
+
+            let results = parkingLots.slice();
+
             if (location) {
-                results = results.filter(lot => 
-                    lot.location.toLowerCase().includes(location.toLowerCase()) ||
-                    lot.name.toLowerCase().includes(location.toLowerCase())
+                results = results.filter(lot =>
+                    lot.location.toLowerCase().includes(location) ||
+                    lot.name.toLowerCase().includes(location)
                 );
             }
-            
+
             results = results.filter(lot => lot.hourlyRate <= maxPrice);
-            
+
             if (selectedAmenities.length > 0) {
-                results = results.filter(lot => {
-                    const selectedNames = selectedAmenities.map(id => 
-                        amenities.find(a => a.id === id).name
-                    );
-                    return selectedNames.every(name => lot.amenities.includes(name));
-                });
+                const selectedNames = selectedAmenities
+                    .map(id => amenities.find(a => a.id === id))
+                    .filter(Boolean)
+                    .map(a => a.name);
+                results = results.filter(lot =>
+                    selectedNames.every(name => lot.amenities.includes(name))
+                );
+            }
+
+            if (currentSort === 'distance') {
+                results.sort((a, b) => (a.distance - b.distance) || (a.id - b.id));
+            } else if (currentSort === 'price') {
+                results.sort((a, b) => (a.hourlyRate - b.hourlyRate) || (a.id - b.id));
             }
 
             displayResults(results);
         }
 
+        function createEl(tag, className, textContent) {
+            const el = document.createElement(tag);
+            if (className) {
+                el.className = className;
+            }
+            if (textContent !== undefined) {
+                el.textContent = textContent;
+            }
+            return el;
+        }
+
+        function createInfoItem(labelText, valueText) {
+            const item = createEl('div', 'info-item');
+            item.appendChild(createEl('div', 'info-label', labelText));
+            item.appendChild(createEl('div', 'info-value', valueText));
+            return item;
+        }
+
         function displayResults(results) {
             const container = document.getElementById('parkingResults');
             const countDiv = document.getElementById('resultCount');
+            container.textContent = '';
 
             if (results.length === 0) {
-                container.innerHTML = '<div class="empty-state">No parking found matching your criteria. Try adjusting your filters.</div>';
-                countDiv.textContent = '📌 No results found';
+                container.appendChild(
+                    createEl('div', 'empty-state', 'No parking found matching your criteria. Try adjusting your filters.')
+                );
+                countDiv.textContent = 'No results found';
                 return;
             }
 
-            countDiv.textContent = `📌 Found ${results.length} parking location${results.length !== 1 ? 's' : ''}`;
+            countDiv.textContent = 'Found ' + results.length + ' parking location' + (results.length !== 1 ? 's' : '');
 
-            container.innerHTML = results.map(lot => `
-                <div class="parking-card">
-                    <div class="card-header">
-                        <div class="card-title">${lot.name}</div>
-                        <div class="card-location">📍 ${lot.location} • ${lot.distance} km</div>
-                        <div style="margin-top: 8px;">
-                            <span class="status-badge ${getAvailabilityStatus(lot)}">
-                                ${lot.availableSpaces} of ${lot.totalSpaces} available
-                            </span>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <div class="availability-bar">
-                            <div class="availability-label">
-                                <span>Space Availability</span>
-                                <span class="available">${lot.availableSpaces} spaces</span>
-                            </div>
-                            <div class="progress-bar">
-                                <div class="progress-fill" style="width: ${(lot.availableSpaces/lot.totalSpaces)*100}%"></div>
-                            </div>
-                        </div>
+            results.forEach(function(lot) {
+                const safeTotal = lot.totalSpaces > 0 ? lot.totalSpaces : 0;
+                const safeAvailable = Math.max(0, Math.min(lot.availableSpaces, safeTotal));
+                const percentage = safeTotal > 0 ? Math.min(100, Math.max(0, (safeAvailable / safeTotal) * 100)) : 0;
 
-                        <div class="card-info">
-                            <div class="info-item">
-                                <div class="info-label">Hourly Rate</div>
-                                <div class="info-value">₹${lot.hourlyRate}</div>
-                            </div>
-                            <div class="info-item">
-                                <div class="info-label">Daily Rate</div>
-                                <div class="info-value">₹${lot.dailyRate}</div>
-                            </div>
-                        </div>
+                const card = createEl('article', 'parking-card');
 
-                        <div class="card-amenities">
-                            ${lot.amenities.map(a => `
-                                <span class="amenity-badge">${getAmenityEmoji(a)} ${a}</span>
-                            `).join('')}
-                        </div>
+                const header = createEl('div', 'card-header');
+                header.appendChild(createEl('div', 'card-title', lot.name));
+                header.appendChild(createEl('div', 'card-location', lot.location + ' • ' + lot.distance + ' km'));
 
-                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
-                            <span style="font-size: 14px; color: #666;">⭐ ${lot.rating}/5</span>
-                            <span style="font-size: 12px; color: #999;">(sample reviews)</span>
-                        </div>
+                const badgeWrap = createEl('div');
+                badgeWrap.style.marginTop = '8px';
+                const badge = createEl(
+                    'span',
+                    'status-badge ' + getAvailabilityStatus({ availableSpaces: safeAvailable, totalSpaces: safeTotal }),
+                    safeAvailable + ' of ' + safeTotal + ' available'
+                );
+                badgeWrap.appendChild(badge);
+                header.appendChild(badgeWrap);
 
-                        <div class="card-actions">
-                            <button class="btn-book" onclick="initiateBooking(${lot.id})">Book Now</button>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
+                const body = createEl('div', 'card-body');
+
+                const availBar = createEl('div', 'availability-bar');
+                const availLabel = createEl('div', 'availability-label');
+                availLabel.appendChild(createEl('span', '', 'Space Availability'));
+                availLabel.appendChild(createEl('span', 'available', safeAvailable + ' spaces'));
+                const progressBar = createEl('div', 'progress-bar');
+                progressBar.setAttribute('role', 'progressbar');
+                progressBar.setAttribute('aria-label', lot.name + ' space availability');
+                progressBar.setAttribute('aria-valuemin', '0');
+                progressBar.setAttribute('aria-valuemax', String(safeTotal));
+                progressBar.setAttribute('aria-valuenow', String(safeAvailable));
+                const progressFill = createEl('div', 'progress-fill');
+                progressFill.style.width = percentage + '%';
+                progressBar.appendChild(progressFill);
+                availBar.appendChild(availLabel);
+                availBar.appendChild(progressBar);
+
+                const info = createEl('div', 'card-info');
+                info.appendChild(createInfoItem('Hourly Rate', '₹' + lot.hourlyRate));
+                info.appendChild(createInfoItem('Daily Rate', '₹' + lot.dailyRate));
+
+                const amenitiesWrap = createEl('div', 'card-amenities');
+                lot.amenities.forEach(function(amenityName) {
+                    const amenityBadge = createEl('span', 'amenity-badge');
+                    const icon = createEl('span', '', getAmenityEmoji(amenityName));
+                    icon.setAttribute('aria-hidden', 'true');
+                    amenityBadge.appendChild(icon);
+                    amenityBadge.appendChild(document.createTextNode(' ' + amenityName));
+                    amenitiesWrap.appendChild(amenityBadge);
+                });
+
+                const ratingRow = createEl('div', 'card-rating');
+                ratingRow.appendChild(createEl('span', 'card-rating-value', 'Rating: ' + lot.rating + '/5'));
+                ratingRow.appendChild(createEl('span', 'card-reviews-note', '(sample reviews)'));
+
+                const actions = createEl('div', 'card-actions');
+                const bookBtn = createEl('button', 'btn-book', safeAvailable > 0 ? 'Book Now' : 'Full');
+                bookBtn.type = 'button';
+                bookBtn.setAttribute(
+                    'aria-label',
+                    safeAvailable > 0 ? 'Book Now at ' + lot.name : lot.name + ' is full'
+                );
+                if (safeAvailable <= 0) {
+                    bookBtn.disabled = true;
+                } else {
+                    bookBtn.addEventListener('click', function() {
+                        initiateBooking(lot.id);
+                    });
+                }
+                actions.appendChild(bookBtn);
+
+                body.appendChild(availBar);
+                body.appendChild(info);
+                body.appendChild(amenitiesWrap);
+                body.appendChild(ratingRow);
+                body.appendChild(actions);
+
+                card.appendChild(header);
+                card.appendChild(body);
+                container.appendChild(card);
+            });
         }
 
         function getAvailabilityStatus(lot) {
+            if (lot.totalSpaces <= 0 || lot.availableSpaces <= 0) return 'status-full';
             const percentage = (lot.availableSpaces / lot.totalSpaces) * 100;
             if (percentage > 50) return 'status-available';
             if (percentage > 20) return 'status-busy';
@@ -898,73 +1242,272 @@
             return map[amenity] || '✓';
         }
 
-        function initiateBooking(lotId) {
-            const lot = parkingLots.find(l => l.id === lotId);
-            currentBooking = lot;
+        function parseTimeToMinutes(timeStr) {
+            if (typeof timeStr !== 'string') return null;
+            const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(timeStr.trim());
+            if (!match) return null;
+            return Number(match[1]) * 60 + Number(match[2]);
+        }
 
-            document.getElementById('bookingSpot').value = lot.name;
-            document.getElementById('summaryEntry').textContent = document.getElementById('entryTime').value || '---';
-            document.getElementById('summaryExit').textContent = document.getElementById('exitTime').value || '---';
-            document.getElementById('summaryRate').textContent = '₹' + lot.hourlyRate + '/hr';
+        function isValidDateString(dateStr) {
+            if (typeof dateStr !== 'string') return false;
+            const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+            if (!match) return false;
+            const year = Number(match[1]);
+            const month = Number(match[2]);
+            const day = Number(match[3]);
+            const parsed = new Date(year, month - 1, day);
+            return (
+                parsed.getFullYear() === year &&
+                parsed.getMonth() === month - 1 &&
+                parsed.getDate() === day
+            );
+        }
 
-            const entry = document.getElementById('entryTime').value;
-            const exit = document.getElementById('exitTime').value;
-            
-            if (entry && exit) {
-                const hours = calculateHours(entry, exit);
-                const cost = Math.ceil(hours) * lot.hourlyRate;
-                document.getElementById('summaryDuration').textContent = hours.toFixed(1) + ' hours';
-                document.getElementById('summaryTotal').textContent = '₹' + cost;
-            }
-
-            document.getElementById('bookingPanel').classList.add('active');
-            document.getElementById('bookingPanel').scrollIntoView({ behavior: 'smooth' });
+        function calculateDurationMinutes(start, end) {
+            const startMinutes = parseTimeToMinutes(start);
+            const endMinutes = parseTimeToMinutes(end);
+            if (startMinutes === null || endMinutes === null) return null;
+            return endMinutes - startMinutes;
         }
 
         function calculateHours(start, end) {
-            const [sh, sm] = start.split(':').map(Number);
-            const [eh, em] = end.split(':').map(Number);
-            return (eh * 60 + em - sh * 60 - sm) / 60;
+            const diffMinutes = calculateDurationMinutes(start, end);
+            if (diffMinutes === null || diffMinutes <= 0) return null;
+            return diffMinutes / 60;
         }
 
-        function confirmBooking() {
-            const name = document.getElementById('bookingName').value;
-            const vehicle = document.getElementById('vehicleNo').value;
-            const phone = document.getElementById('bookingPhone').value;
+        function calculateCost(start, end, hourlyRate) {
+            const diffMinutes = calculateDurationMinutes(start, end);
+            if (diffMinutes === null || diffMinutes <= 0 || !Number.isFinite(hourlyRate) || hourlyRate < 0) {
+                return null;
+            }
+            const billedHours = Math.floor((diffMinutes + 59) / 60);
+            return billedHours * hourlyRate;
+        }
 
-            if (!name || !vehicle || !phone) {
-                alert('Please fill in all required fields');
+        function handleScheduleChange() {
+            if (!currentBooking) return;
+            clearBookingError();
+            updateBookingSummary();
+        }
+
+        function updateBookingSummary() {
+            const entry = document.getElementById('entryTime').value;
+            const exit = document.getElementById('exitTime').value;
+            const summaryEntry = document.getElementById('summaryEntry');
+            const summaryExit = document.getElementById('summaryExit');
+            const summaryDuration = document.getElementById('summaryDuration');
+            const summaryRate = document.getElementById('summaryRate');
+            const summaryTotal = document.getElementById('summaryTotal');
+            const dailyRateHint = document.getElementById('dailyRateHint');
+
+            summaryEntry.textContent = entry || '---';
+            summaryExit.textContent = exit || '---';
+            summaryDuration.textContent = '---';
+            summaryTotal.textContent = '₹0';
+            dailyRateHint.textContent = '';
+            dailyRateHint.hidden = true;
+
+            if (!currentBooking) {
+                summaryRate.textContent = '---';
+                return null;
+            }
+
+            summaryRate.textContent = '₹' + currentBooking.hourlyRate + '/hr (₹' + currentBooking.dailyRate + '/day)';
+
+            if (!entry || !exit) {
+                return null;
+            }
+
+            const diffMinutes = calculateDurationMinutes(entry, exit);
+            if (diffMinutes === null || diffMinutes <= 0) {
+                return null;
+            }
+
+            const hours = diffMinutes / 60;
+            const cost = calculateCost(entry, exit, currentBooking.hourlyRate);
+            summaryDuration.textContent = hours.toFixed(1) + ' hours';
+            summaryTotal.textContent = '₹' + cost;
+
+            if (cost > currentBooking.dailyRate) {
+                dailyRateHint.textContent = 'Note: Daily rate (₹' + currentBooking.dailyRate + ') is lower than the hourly total for this duration.';
+                dailyRateHint.hidden = false;
+            }
+
+            return cost;
+        }
+
+        function initiateBooking(lotId) {
+            const lot = parkingLots.find(l => l.id === lotId);
+            if (!lot) {
+                showStatusMessage('Selected parking lot could not be found.', 'error');
+                return;
+            }
+            if (lot.availableSpaces <= 0) {
+                showStatusMessage('Sorry, ' + lot.name + ' currently has no available spaces.', 'error');
                 return;
             }
 
+            currentBooking = lot;
+            clearBookingError();
+            clearStatusMessage();
+
+            document.getElementById('bookingSpot').value = lot.name;
+            const cost = updateBookingSummary();
+            if (cost === null) {
+                showBookingError('Please enter valid entry and exit times where exit time is after entry time.');
+            }
+
+            const panel = document.getElementById('bookingPanel');
+            panel.classList.add('active');
+            const prefersReducedMotion = typeof window.matchMedia === 'function' &&
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (typeof panel.scrollIntoView === 'function') {
+                panel.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+            }
+            const vehicleInput = document.getElementById('vehicleNo');
+            if (vehicleInput && typeof vehicleInput.focus === 'function') {
+                vehicleInput.focus();
+            }
+        }
+
+        function closeBookingPanel() {
+            currentBooking = null;
+            clearBookingError();
+            document.getElementById('bookingForm').reset();
+            document.getElementById('bookingSpot').value = '';
+            updateBookingSummary();
+            document.getElementById('bookingPanel').classList.remove('active');
+        }
+
+        function confirmBooking() {
+            clearBookingError();
+
+            if (!currentBooking) {
+                showBookingError('Please select a parking spot before confirming a booking.');
+                return;
+            }
+
+            if (currentBooking.availableSpaces <= 0) {
+                showBookingError('Sorry, this parking lot is now full.');
+                return;
+            }
+
+            const dateInput = document.getElementById('date');
+            const entryInput = document.getElementById('entryTime');
+            const exitInput = document.getElementById('exitTime');
+            const vehicleInput = document.getElementById('vehicleNo');
+            const nameInput = document.getElementById('bookingName');
+            const phoneInput = document.getElementById('bookingPhone');
+
+            const date = dateInput.value.trim();
+            const entryTime = entryInput.value.trim();
+            const exitTime = exitInput.value.trim();
+            const vehicle = vehicleInput.value.trim();
+            const name = nameInput.value.trim();
+            const phone = phoneInput.value.trim();
+
+            if (!isValidDateString(date)) {
+                showBookingError('Please select a valid booking date.', dateInput);
+                return;
+            }
+
+            if (date < formatLocalDate(new Date())) {
+                showBookingError('Booking date cannot be in the past.', dateInput);
+                return;
+            }
+
+            const entryMinutes = parseTimeToMinutes(entryTime);
+            if (entryMinutes === null) {
+                showBookingError('Please enter a valid entry time.', entryInput);
+                return;
+            }
+
+            const exitMinutes = parseTimeToMinutes(exitTime);
+            if (exitMinutes === null || exitMinutes <= entryMinutes) {
+                showBookingError('Exit time must be after entry time.', exitInput);
+                return;
+            }
+
+            if (vehicle.length < 3 || !/[A-Za-z0-9]/.test(vehicle)) {
+                showBookingError('Please enter a valid vehicle number.', vehicleInput);
+                return;
+            }
+
+            if (name.length < 2) {
+                showBookingError('Please enter your full name.', nameInput);
+                return;
+            }
+
+            const phoneDigits = phone.replace(/\D/g, '');
+            if (!/^[+\d\s().-]+$/.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 15) {
+                showBookingError('Please enter a valid phone number (7 to 15 digits).', phoneInput);
+                return;
+            }
+
+            const normalizedVehicle = vehicle.replace(/\s+/g, '').toUpperCase();
+            const hasOverlap = bookings.some(function(existing) {
+                return (
+                    existing.lotId === currentBooking.id &&
+                    existing.date === date &&
+                    existing.normalizedVehicle === normalizedVehicle &&
+                    entryMinutes < existing.exitMinutes &&
+                    exitMinutes > existing.entryMinutes
+                );
+            });
+
+            if (hasOverlap) {
+                showBookingError('This vehicle already has an overlapping booking for this lot and time window.', vehicleInput);
+                return;
+            }
+
+            const cost = updateBookingSummary();
+            if (cost === null) {
+                showBookingError('Unable to calculate booking cost. Please check your selected times.', exitInput);
+                return;
+            }
+
+            const bookingId = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
+                ? crypto.randomUUID()
+                : 'BOOK-' + Date.now() + '-' + (bookingSequence++);
+
             const booking = {
-                id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : "BOOK-" + Date.now(),
+                id: bookingId,
+                lotId: currentBooking.id,
                 lotName: currentBooking.name,
-                vehicle,
-                name,
-                phone,
-                date: document.getElementById('date').value,
-                entryTime: document.getElementById('entryTime').value,
-                exitTime: document.getElementById('exitTime').value,
-                cost: document.getElementById('summaryTotal').textContent
+                vehicle: vehicle,
+                normalizedVehicle: normalizedVehicle,
+                name: name,
+                phone: phone,
+                date: date,
+                entryTime: entryTime,
+                exitTime: exitTime,
+                entryMinutes: entryMinutes,
+                exitMinutes: exitMinutes,
+                cost: cost
             };
 
-            alert('✓ Booking Confirmed!\nBooking ID: ' + booking.id + '\n' + booking.cost + ' will be charged.');
-            document.getElementById('bookingPanel').classList.remove('active');
-            document.getElementById('parkingResults').innerHTML = '<div class="empty-state">Booking confirmed! You can proceed to the parking location.</div>';
+            bookings.push(booking);
+            currentBooking.availableSpaces = Math.max(0, currentBooking.availableSpaces - 1);
+
+            closeBookingPanel();
+            searchParking();
+            showStatusMessage(
+                'Booking confirmed at ' + booking.lotName + '! Booking ID: ' + booking.id + ' — Total: ₹' + booking.cost + ' (mock booking).',
+                'success'
+            );
         }
 
         function sortBy(criteria) {
-            const results = document.querySelectorAll('.parking-card');
-            console.log('Sorting by', criteria);
-            alert('Sorted by ' + criteria);
+            if (criteria !== 'distance' && criteria !== 'price') {
+                return;
+            }
+            currentSort = criteria;
+            document.getElementById('sortDistanceBtn').setAttribute('aria-pressed', String(criteria === 'distance'));
+            document.getElementById('sortPriceBtn').setAttribute('aria-pressed', String(criteria === 'price'));
+            searchParking();
         }
-
-        // Initialize
-        document.getElementById('entryTime').value = new Date().toTimeString().substr(0, 5);
-        const exitTime = new Date();
-        exitTime.setHours(exitTime.getHours() + 2);
-        document.getElementById('exitTime').value = exitTime.toTimeString().substr(0, 5);
     </script>
 </body>
 </html>

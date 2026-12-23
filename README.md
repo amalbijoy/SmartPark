@@ -13,9 +13,10 @@ The current application is **client-side only**. It has no live occupancy feed, 
 - Search by location or parking-lot name
 - Maximum hourly-price filter
 - Amenity filters
+- Sort results by distance or hourly price
 - Availability display using sample data
 - Hourly and daily price comparison
-- Mock booking with local cost calculation
+- Mock booking with local cost calculation, validation, and duplicate-overlap protection
 - Responsive browser interface
 - Sample reviews and ratings
 
@@ -27,16 +28,22 @@ The application does not contact a live parking provider or sensor network, and 
 
 ## Run locally
 
-Open `SmartPark.html` directly, or serve the directory:
+Open `SmartPark.html` (or `SmartPark-PPT.html` for the presentation deck) directly, or serve the directory:
 
 ```bash
-python -m http.server 8000
+python3 -m http.server 8000
 ```
 
 Then open:
 
 ```text
 http://localhost:8000/SmartPark.html
+```
+
+To run the automated verification tests (Node.js 20+, no external dependencies):
+
+```bash
+node --test
 ```
 
 ## Roadmap
