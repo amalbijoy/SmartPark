@@ -886,8 +886,9 @@
         let clockIntervalId = null;
 
         document.addEventListener('DOMContentLoaded', function() {
-            initializeDate();
-            initializeTimes();
+            const now = new Date();
+            initializeDate(now);
+            initializeTimes(now);
             initializeAmenities();
             bindEvents();
             updatePrice();
@@ -956,9 +957,19 @@
         }
 
         function getDefaultTimes(now) {
-            const current = now instanceof Date ? now : new Date();
+            const current = (now instanceof Date && !Number.isNaN(now.getTime())) ? now : new Date();
             const nowMinutes = current.getHours() * 60 + current.getMinutes();
             const maxEndMinutes = 23 * 60 + 59;
+
+            if (nowMinutes >= maxEndMinutes) {
+                const tomorrow = new Date(current.getFullYear(), current.getMonth(), current.getDate() + 1);
+                return {
+                    date: formatLocalDate(tomorrow),
+                    entryTime: '09:00',
+                    exitTime: '11:00'
+                };
+            }
+
             let entryMinutes = nowMinutes;
             let exitMinutes = nowMinutes + 120;
 
@@ -968,20 +979,21 @@
             }
 
             return {
+                date: formatLocalDate(current),
                 entryTime: formatMinutesAsTime(entryMinutes),
                 exitTime: formatMinutesAsTime(exitMinutes)
             };
         }
 
-        function initializeDate() {
-            const today = formatLocalDate(new Date());
+        function initializeDate(now) {
+            const defaults = getDefaultTimes(now);
             const dateInput = document.getElementById('date');
-            dateInput.value = today;
-            dateInput.min = today;
+            dateInput.value = defaults.date;
+            dateInput.min = defaults.date;
         }
 
-        function initializeTimes() {
-            const defaults = getDefaultTimes(new Date());
+        function initializeTimes(now) {
+            const defaults = getDefaultTimes(now);
             document.getElementById('entryTime').value = defaults.entryTime;
             document.getElementById('exitTime').value = defaults.exitTime;
         }
@@ -1286,15 +1298,79 @@
             return billedHours * hourlyRate;
         }
 
+        function validateBookingSchedule(date, entryTime, exitTime, now) {
+            const current = (now instanceof Date && !Number.isNaN(now.getTime())) ? now : new Date();
+            const today = formatLocalDate(current);
+            const nowMinutes = current.getHours() * 60 + current.getMinutes();
+
+            if (!isValidDateString(date)) {
+                return {
+                    valid: false,
+                    field: 'date',
+                    message: 'Please select a valid booking date.'
+                };
+            }
+
+            if (date < today) {
+                return {
+                    valid: false,
+                    field: 'date',
+                    message: 'Booking date cannot be in the past.'
+                };
+            }
+
+            const entryMinutes = parseTimeToMinutes(entryTime);
+            if (entryMinutes === null) {
+                return {
+                    valid: false,
+                    field: 'entryTime',
+                    message: 'Please enter a valid entry time.'
+                };
+            }
+
+            const exitMinutes = parseTimeToMinutes(exitTime);
+            if (exitMinutes === null || exitMinutes <= entryMinutes) {
+                return {
+                    valid: false,
+                    field: 'exitTime',
+                    message: 'Exit time must be after entry time.'
+                };
+            }
+
+            if (date === today && exitMinutes <= nowMinutes) {
+                return {
+                    valid: false,
+                    field: 'exitTime',
+                    message: 'Selected booking time slot has already ended today.'
+                };
+            }
+
+            return {
+                valid: true,
+                entryMinutes: entryMinutes,
+                exitMinutes: exitMinutes,
+                diffMinutes: exitMinutes - entryMinutes
+            };
+        }
+
         function handleScheduleChange() {
             if (!currentBooking) return;
             clearBookingError();
-            updateBookingSummary();
+            const now = new Date();
+            const date = document.getElementById('date').value.trim();
+            const entry = document.getElementById('entryTime').value.trim();
+            const exit = document.getElementById('exitTime').value.trim();
+            const schedule = validateBookingSchedule(date, entry, exit, now);
+            updateBookingSummary(now);
+            if (!schedule.valid) {
+                showBookingError(schedule.message);
+            }
         }
 
-        function updateBookingSummary() {
-            const entry = document.getElementById('entryTime').value;
-            const exit = document.getElementById('exitTime').value;
+        function updateBookingSummary(now) {
+            const date = document.getElementById('date').value.trim();
+            const entry = document.getElementById('entryTime').value.trim();
+            const exit = document.getElementById('exitTime').value.trim();
             const summaryEntry = document.getElementById('summaryEntry');
             const summaryExit = document.getElementById('summaryExit');
             const summaryDuration = document.getElementById('summaryDuration');
@@ -1316,17 +1392,16 @@
 
             summaryRate.textContent = '₹' + currentBooking.hourlyRate + '/hr (₹' + currentBooking.dailyRate + '/day)';
 
-            if (!entry || !exit) {
+            const schedule = validateBookingSchedule(date, entry, exit, now);
+            if (!schedule.valid) {
                 return null;
             }
 
-            const diffMinutes = calculateDurationMinutes(entry, exit);
-            if (diffMinutes === null || diffMinutes <= 0) {
-                return null;
-            }
-
-            const hours = diffMinutes / 60;
+            const hours = schedule.diffMinutes / 60;
             const cost = calculateCost(entry, exit, currentBooking.hourlyRate);
+            if (cost === null) {
+                return null;
+            }
             summaryDuration.textContent = hours.toFixed(1) + ' hours';
             summaryTotal.textContent = '₹' + cost;
 
@@ -1354,8 +1429,15 @@
             clearStatusMessage();
 
             document.getElementById('bookingSpot').value = lot.name;
-            const cost = updateBookingSummary();
-            if (cost === null) {
+            const now = new Date();
+            const date = document.getElementById('date').value.trim();
+            const entry = document.getElementById('entryTime').value.trim();
+            const exit = document.getElementById('exitTime').value.trim();
+            const schedule = validateBookingSchedule(date, entry, exit, now);
+            const cost = updateBookingSummary(now);
+            if (!schedule.valid) {
+                showBookingError(schedule.message);
+            } else if (cost === null) {
                 showBookingError('Please enter valid entry and exit times where exit time is after entry time.');
             }
 
@@ -1408,27 +1490,20 @@
             const name = nameInput.value.trim();
             const phone = phoneInput.value.trim();
 
-            if (!isValidDateString(date)) {
-                showBookingError('Please select a valid booking date.', dateInput);
+            const now = new Date();
+            const schedule = validateBookingSchedule(date, entryTime, exitTime, now);
+            if (!schedule.valid) {
+                const fieldMap = {
+                    date: dateInput,
+                    entryTime: entryInput,
+                    exitTime: exitInput
+                };
+                showBookingError(schedule.message, fieldMap[schedule.field]);
                 return;
             }
 
-            if (date < formatLocalDate(new Date())) {
-                showBookingError('Booking date cannot be in the past.', dateInput);
-                return;
-            }
-
-            const entryMinutes = parseTimeToMinutes(entryTime);
-            if (entryMinutes === null) {
-                showBookingError('Please enter a valid entry time.', entryInput);
-                return;
-            }
-
-            const exitMinutes = parseTimeToMinutes(exitTime);
-            if (exitMinutes === null || exitMinutes <= entryMinutes) {
-                showBookingError('Exit time must be after entry time.', exitInput);
-                return;
-            }
+            const entryMinutes = schedule.entryMinutes;
+            const exitMinutes = schedule.exitMinutes;
 
             if (vehicle.length < 3 || !/[A-Za-z0-9]/.test(vehicle)) {
                 showBookingError('Please enter a valid vehicle number.', vehicleInput);
@@ -1462,7 +1537,7 @@
                 return;
             }
 
-            const cost = updateBookingSummary();
+            const cost = updateBookingSummary(now);
             if (cost === null) {
                 showBookingError('Unable to calculate booking cost. Please check your selected times.', exitInput);
                 return;
