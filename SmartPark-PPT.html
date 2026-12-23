@@ -27,7 +27,7 @@
             width: 100%;
             height: 100%;
             display: none;
-            padding: 60px;
+            padding: 60px 60px 110px;
             background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
             color: white;
             overflow-y: auto;
@@ -89,6 +89,7 @@
             font-size: 0.9em;
             overflow-x: auto;
             margin: 15px 0;
+            white-space: pre;
         }
 
         .control-buttons {
@@ -103,6 +104,7 @@
 
         button {
             padding: 12px 30px;
+            min-height: 44px;
             background: white;
             color: #1e3c72;
             border: none;
@@ -110,13 +112,35 @@
             cursor: pointer;
             font-size: 14px;
             font-weight: 600;
-            transition: all 0.3s;
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
         }
 
-        button:hover {
+        button:hover:not([aria-disabled="true"]) {
             transform: translateY(-2px);
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        button:focus-visible {
+            outline: 3px solid #ffd54f;
+            outline-offset: 3px;
+        }
+
+        button[aria-disabled="true"] {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            clip-path: inset(50%);
+            overflow: hidden;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            border: 0;
+            white-space: nowrap;
         }
 
         .slide-counter {
@@ -155,63 +179,96 @@
             font-size: 1.5em;
             margin-right: 10px;
         }
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 32px 24px 110px;
+            }
+
+            .slide-title {
+                font-size: 2.2em;
+            }
+
+            .slide-subtitle {
+                font-size: 1.3em;
+            }
+
+            .slide-content {
+                font-size: 1.05em;
+            }
+
+            .two-column {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .slide {
+                animation: none;
+            }
+
+            button {
+                transition: none;
+            }
+        }
     </style>
 </head>
 <body>
-    <div class="presentation">
+    <main class="presentation" aria-label="SmartPark presentation slides">
         <!-- Slide 1: Title -->
-        <div class="slide active">
-            <h1 class="slide-title">🅿️ SmartPark</h1>
-            <h2 class="slide-subtitle">Intelligent Parking Availability & Booking Interface</h2>
+        <section class="slide active" aria-label="Slide 1: Title">
+            <h1 class="slide-title"><span aria-hidden="true">🅿️</span> SmartPark</h1>
+            <p class="slide-subtitle">Intelligent Parking Availability & Booking Interface</p>
             <div class="slide-content">
                 <p style="font-size: 1.2em; margin-top: 40px;">Front-End Web Development Laboratory (ACSE04)</p>
                 <p style="font-size: 1.2em;">Institute of Aeronautical Engineering, Hyderabad</p>
-                <p style="font-size: 1.1em; opacity: 0.8; margin-top: 40px;">Solving urban parking challenges through intelligent technology</p>
+                <p style="font-size: 1.1em; opacity: 0.9; margin-top: 40px;">Solving urban parking challenges through intelligent technology</p>
             </div>
-        </div>
+        </section>
 
         <!-- Slide 2: Problem -->
-        <div class="slide">
-            <h1 class="slide-title">🚗 Urban Parking Crisis</h1>
+        <section class="slide" aria-label="Slide 2: Problem">
+            <h2 class="slide-title"><span aria-hidden="true">🚗</span> Urban Parking Crisis</h2>
             <div class="slide-content">
                 <div class="feature-box">
-                    <p><span class="emoji">⏱️</span><strong>Wasted Time</strong><br>Drivers spend 30+ minutes searching for parking</p>
+                    <p><span class="emoji" aria-hidden="true">⏱️</span><strong>Wasted Time</strong><br>Drivers spend 30+ minutes searching for parking</p>
                 </div>
                 <div class="feature-box">
-                    <p><span class="emoji">🌍</span><strong>Environmental Impact</strong><br>Unnecessary emissions from prolonged vehicle circulation</p>
+                    <p><span class="emoji" aria-hidden="true">🌍</span><strong>Environmental Impact</strong><br>Unnecessary emissions from prolonged vehicle circulation</p>
                 </div>
                 <div class="feature-box">
-                    <p><span class="emoji">💰</span><strong>Economic Loss</strong><br>Fuel waste and reduced productivity</p>
+                    <p><span class="emoji" aria-hidden="true">💰</span><strong>Economic Loss</strong><br>Fuel waste and reduced productivity</p>
                 </div>
                 <div class="feature-box">
-                    <p><span class="emoji">😤</span><strong>User Frustration</strong><br>Stress and anxiety from parking uncertainty</p>
+                    <p><span class="emoji" aria-hidden="true">😤</span><strong>User Frustration</strong><br>Stress and anxiety from parking uncertainty</p>
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- Slide 3: Solution -->
-        <div class="slide">
-            <h1 class="slide-title">✨ SmartPark Solution</h1>
+        <section class="slide" aria-label="Slide 3: Solution">
+            <h2 class="slide-title"><span aria-hidden="true">✨</span> SmartPark Solution</h2>
             <div class="slide-content">
                 <p style="margin-bottom: 30px;">An intelligent platform connecting drivers with real-time parking information and booking capabilities.</p>
                 <div class="feature-box">
-                    <p><span class="emoji">🗺️</span><strong>Interactive Map Interface</strong> - Visualize parking locations</p>
+                    <p><span class="emoji" aria-hidden="true">🗺️</span><strong>Interactive Map Interface</strong> - Visualize parking locations</p>
                 </div>
                 <div class="feature-box">
-                    <p><span class="emoji">📊</span><strong>Real-Time Availability</strong> - Live space status</p>
+                    <p><span class="emoji" aria-hidden="true">📊</span><strong>Real-Time Availability</strong> - Live space status</p>
                 </div>
                 <div class="feature-box">
-                    <p><span class="emoji">💵</span><strong>Transparent Pricing</strong> - Clear cost calculations</p>
+                    <p><span class="emoji" aria-hidden="true">💵</span><strong>Transparent Pricing</strong> - Clear cost calculations</p>
                 </div>
                 <div class="feature-box">
-                    <p><span class="emoji">📅</span><strong>Advance Booking</strong> - Reserve spots in advance</p>
+                    <p><span class="emoji" aria-hidden="true">📅</span><strong>Advance Booking</strong> - Reserve spots in advance</p>
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- Slide 4: Key Features -->
-        <div class="slide">
-            <h1 class="slide-title">🚀 Core Features</h1>
+        <section class="slide" aria-label="Slide 4: Core Features">
+            <h2 class="slide-title"><span aria-hidden="true">🚀</span> Core Features</h2>
             <div class="slide-content">
                 <ul>
                     <li><strong>Location-Based Discovery</strong> - Find parking near you</li>
@@ -223,11 +280,11 @@
                     <li><strong>Mobile Responsive</strong> - Perfect on any device</li>
                 </ul>
             </div>
-        </div>
+        </section>
 
         <!-- Slide 5: Architecture -->
-        <div class="slide">
-            <h1 class="slide-title">⚙️ Technical Stack</h1>
+        <section class="slide" aria-label="Slide 5: Technical Stack">
+            <h2 class="slide-title"><span aria-hidden="true">⚙️</span> Technical Stack</h2>
             <div class="slide-content">
                 <div class="two-column">
                     <div>
@@ -256,11 +313,11 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- Slide 6: System Design -->
-        <div class="slide">
-            <h1 class="slide-title">🏗️ System Architecture</h1>
+        <section class="slide" aria-label="Slide 6: System Architecture">
+            <h2 class="slide-title"><span aria-hidden="true">🏗️</span> System Architecture</h2>
             <div class="slide-content">
                 <div class="feature-box">
                     <p><strong>Data Layer</strong><br>Parking lot database with capacity, pricing, amenities</p>
@@ -273,28 +330,26 @@
                 </div>
                 <p style="margin-top: 30px; font-size: 1.1em;">100% client-side architecture - no backend required!</p>
             </div>
-        </div>
+        </section>
 
         <!-- Slide 7: Code Implementation -->
-        <div class="slide">
-            <h1 class="slide-title">💻 Implementation</h1>
+        <section class="slide" aria-label="Slide 7: Implementation">
+            <h2 class="slide-title"><span aria-hidden="true">💻</span> Implementation</h2>
             <div class="slide-content">
                 <p style="margin-bottom: 20px;">Cost Calculation Algorithm:</p>
-                <div class="code-block">
-function calculateCost(entry, exit, hourlyRate) {<br/>
-&nbsp;&nbsp;const [eh, em] = exit.split(':').map(Number);<br/>
-&nbsp;&nbsp;const [sh, sm] = entry.split(':').map(Number);<br/>
-&nbsp;&nbsp;const hours = (eh*60 + em - sh*60 - sm) / 60;<br/>
-&nbsp;&nbsp;return Math.ceil(hours) * hourlyRate;<br/>
-}
-                </div>
+                <pre class="code-block"><code>function calculateCost(entry, exit, hourlyRate) {
+  const [eh, em] = exit.split(':').map(Number);
+  const [sh, sm] = entry.split(':').map(Number);
+  const hours = (eh*60 + em - sh*60 - sm) / 60;
+  return Math.ceil(hours) * hourlyRate;
+}</code></pre>
                 <p style="margin-top: 20px;">Provides accurate cost calculations for user booking decisions</p>
             </div>
-        </div>
+        </section>
 
         <!-- Slide 8: Challenges -->
-        <div class="slide">
-            <h1 class="slide-title">🛠️ Challenges & Solutions</h1>
+        <section class="slide" aria-label="Slide 8: Challenges and Solutions">
+            <h2 class="slide-title"><span aria-hidden="true">🛠️</span> Challenges & Solutions</h2>
             <div class="slide-content">
                 <div class="feature-box">
                     <p><strong>Challenge:</strong> Complex State Management<br>
@@ -313,11 +368,11 @@ function calculateCost(entry, exit, hourlyRate) {<br/>
                     <strong>Solution:</strong> Mobile-first design with 48px touch targets</p>
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- Slide 9: Testing -->
-        <div class="slide">
-            <h1 class="slide-title">✅ Quality Assurance</h1>
+        <section class="slide" aria-label="Slide 9: Quality Assurance">
+            <h2 class="slide-title"><span aria-hidden="true">✅</span> Quality Assurance</h2>
             <div class="slide-content">
                 <div class="feature-box">
                     <p><strong>Functionality Testing</strong><br>Search, filtering, booking, cost calculations</p>
@@ -332,11 +387,11 @@ function calculateCost(entry, exit, hourlyRate) {<br/>
                     <p><strong>Accessibility Compliance</strong><br>WCAG 2.1 standards, keyboard navigation</p>
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- Slide 10: Course Coverage -->
-        <div class="slide">
-            <h1 class="slide-title">📚 Syllabus Alignment</h1>
+        <section class="slide" aria-label="Slide 10: Syllabus Alignment">
+            <h2 class="slide-title"><span aria-hidden="true">📚</span> Syllabus Alignment</h2>
             <div class="slide-content">
                 <ul>
                     <li><strong>HTML5 Semantic Elements</strong> - header, nav, main, form, section</li>
@@ -348,11 +403,11 @@ function calculateCost(entry, exit, hourlyRate) {<br/>
                     <li><strong>Data Persistence</strong> - LocalStorage booking management</li>
                 </ul>
             </div>
-        </div>
+        </section>
 
         <!-- Slide 11: Future Roadmap -->
-        <div class="slide">
-            <h1 class="slide-title">🚀 Future Enhancements</h1>
+        <section class="slide" aria-label="Slide 11: Future Enhancements">
+            <h2 class="slide-title"><span aria-hidden="true">🚀</span> Future Enhancements</h2>
             <div class="slide-content">
                 <div class="feature-box">
                     <p><strong>Backend Integration</strong> - Real parking sensor data connection</p>
@@ -370,31 +425,31 @@ function calculateCost(entry, exit, hourlyRate) {<br/>
                     <p><strong>City Expansion</strong> - Multi-city support and integration</p>
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- Slide 12: Impact -->
-        <div class="slide">
-            <h1 class="slide-title">🌍 Real-World Impact</h1>
+        <section class="slide" aria-label="Slide 12: Real-World Impact">
+            <h2 class="slide-title"><span aria-hidden="true">🌍</span> Real-World Impact</h2>
             <div class="slide-content">
                 <p style="margin-bottom: 30px; font-size: 1.2em;">SmartPark contributes to:</p>
                 <div class="feature-box">
-                    <p><span class="emoji">💚</span><strong>Emission Reduction</strong> - Less time searching = less fuel consumption</p>
+                    <p><span class="emoji" aria-hidden="true">💚</span><strong>Emission Reduction</strong> - Less time searching = less fuel consumption</p>
                 </div>
                 <div class="feature-box">
-                    <p><span class="emoji">🚗</span><strong>Traffic Reduction</strong> - Fewer vehicles circulating</p>
+                    <p><span class="emoji" aria-hidden="true">🚗</span><strong>Traffic Reduction</strong> - Fewer vehicles circulating</p>
                 </div>
                 <div class="feature-box">
-                    <p><span class="emoji">😊</span><strong>User Experience</strong> - Reduced stress and improved quality of life</p>
+                    <p><span class="emoji" aria-hidden="true">😊</span><strong>User Experience</strong> - Reduced stress and improved quality of life</p>
                 </div>
                 <div class="feature-box">
-                    <p><span class="emoji">🌆</span><strong>Smart Cities</strong> - IoT-enabled urban infrastructure</p>
+                    <p><span class="emoji" aria-hidden="true">🌆</span><strong>Smart Cities</strong> - IoT-enabled urban infrastructure</p>
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- Slide 13: Key Learnings -->
-        <div class="slide">
-            <h1 class="slide-title">💡 Key Takeaways</h1>
+        <section class="slide" aria-label="Slide 13: Key Takeaways">
+            <h2 class="slide-title"><span aria-hidden="true">💡</span> Key Takeaways</h2>
             <div class="slide-content">
                 <div class="feature-box">
                     <p><strong>Client-Side Sufficiency</strong> - Complex applications don't always need backends</p>
@@ -409,11 +464,11 @@ function calculateCost(entry, exit, hourlyRate) {<br/>
                     <p><strong>Problem-Solving</strong> - Technology can address real-world challenges</p>
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- Slide 14: Conclusion -->
-        <div class="slide">
-            <h1 class="slide-title">✨ Conclusion</h1>
+        <section class="slide" aria-label="Slide 14: Conclusion">
+            <h2 class="slide-title"><span aria-hidden="true">✨</span> Conclusion</h2>
             <div class="slide-content">
                 <p style="font-size: 1.2em; margin-bottom: 30px;">SmartPark demonstrates how front-end web technologies can create practical solutions for urban challenges.</p>
                 <ul>
@@ -424,59 +479,112 @@ function calculateCost(entry, exit, hourlyRate) {<br/>
                 </ul>
                 <p style="margin-top: 40px; font-size: 1.2em; font-weight: 600;">Making parking smarter, cities cleaner, and users happier</p>
             </div>
-        </div>
+        </section>
 
         <!-- Slide 15: Thank You -->
-        <div class="slide">
-            <h1 class="slide-title">Thank You!</h1>
+        <section class="slide" aria-label="Slide 15: Thank You">
+            <h2 class="slide-title">Thank You!</h2>
             <div class="slide-content">
                 <p style="font-size: 1.8em; margin-bottom: 30px;">Questions & Discussion</p>
-                <p style="font-size: 1.3em;">Try SmartPark: <span class="highlight">smartpark.local</span></p>
+                <p style="font-size: 1.3em;">Try SmartPark: <span class="highlight">SmartPark.html</span></p>
                 <p style="font-size: 1.3em; margin-top: 40px;">Department of CSE (AI&ML)<br>Institute of Aeronautical Engineering</p>
             </div>
-        </div>
+        </section>
+    </main>
+
+    <div class="slide-counter" aria-live="polite" aria-atomic="true">
+        <span class="visually-hidden">Slide </span><span id="currentSlide">1</span> <span class="visually-hidden">of</span><span aria-hidden="true">/</span> <span id="totalSlides">15</span>
     </div>
 
-    <div class="slide-counter">
-        <span id="currentSlide">1</span> / <span id="totalSlides">15</span>
-    </div>
-
-    <div class="control-buttons">
-        <button onclick="previousSlide()">← Previous</button>
-        <button onclick="nextSlide()">Next →</button>
-    </div>
+    <nav class="control-buttons" aria-label="Slide controls">
+        <button type="button" id="prevSlideBtn" aria-label="Previous slide"><span aria-hidden="true">←</span> Previous</button>
+        <button type="button" id="nextSlideBtn" aria-label="Next slide">Next <span aria-hidden="true">→</span></button>
+    </nav>
 
     <script>
         let currentSlide = 0;
-        const slides = document.querySelectorAll('.slide');
+        const slides = Array.from(document.querySelectorAll('.slide'));
         const totalSlides = slides.length;
+        const currentSlideEl = document.getElementById('currentSlide');
+        const totalSlidesEl = document.getElementById('totalSlides');
+        const prevBtn = document.getElementById('prevSlideBtn');
+        const nextBtn = document.getElementById('nextSlideBtn');
 
-        document.getElementById('totalSlides').textContent = totalSlides;
+        totalSlidesEl.textContent = String(totalSlides);
+
+        function updateControls() {
+            prevBtn.setAttribute('aria-disabled', String(totalSlides === 0 || currentSlide <= 0));
+            nextBtn.setAttribute('aria-disabled', String(totalSlides === 0 || currentSlide >= totalSlides - 1));
+        }
 
         function showSlide(n) {
-            slides.forEach(slide => slide.classList.remove('active'));
-            slides[n].classList.add('active');
-            document.getElementById('currentSlide').textContent = n + 1;
+            if (totalSlides === 0) {
+                currentSlideEl.textContent = '0';
+                updateControls();
+                return;
+            }
+            const parsed = Number(n);
+            const target = Number.isFinite(parsed)
+                ? Math.max(0, Math.min(totalSlides - 1, Math.trunc(parsed)))
+                : currentSlide;
+
+            currentSlide = target;
+            slides.forEach((slide, index) => {
+                slide.classList.toggle('active', index === currentSlide);
+            });
+            currentSlideEl.textContent = String(currentSlide + 1);
+            updateControls();
         }
 
         function nextSlide() {
             if (currentSlide < totalSlides - 1) {
-                currentSlide++;
-                showSlide(currentSlide);
+                showSlide(currentSlide + 1);
             }
         }
 
         function previousSlide() {
             if (currentSlide > 0) {
-                currentSlide--;
-                showSlide(currentSlide);
+                showSlide(currentSlide - 1);
             }
         }
 
+        function isEditableTarget(target) {
+            if (!target || typeof target !== 'object') return false;
+            const tag = typeof target.tagName === 'string' ? target.tagName.toUpperCase() : '';
+            return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(target.isContentEditable);
+        }
+
+        function isInteractiveTarget(target) {
+            if (!target || typeof target !== 'object') return false;
+            const tag = typeof target.tagName === 'string' ? target.tagName.toUpperCase() : '';
+            return tag === 'BUTTON' || tag === 'A' || isEditableTarget(target);
+        }
+
+        prevBtn.addEventListener('click', previousSlide);
+        nextBtn.addEventListener('click', nextSlide);
+
         // Keyboard navigation
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowRight') nextSlide();
-            if (e.key === 'ArrowLeft') previousSlide();
+            if (e.altKey || e.ctrlKey || e.metaKey || isEditableTarget(e.target)) {
+                return;
+            }
+
+            if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                previousSlide();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                showSlide(0);
+            } else if (e.key === 'End' && totalSlides > 0) {
+                e.preventDefault();
+                showSlide(totalSlides - 1);
+            } else if (e.key === ' ' && !isInteractiveTarget(e.target)) {
+                e.preventDefault();
+                nextSlide();
+            }
         });
 
         // Initialize
