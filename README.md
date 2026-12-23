@@ -16,7 +16,7 @@ The current application is **client-side only**. It has no live occupancy feed, 
 - Sort results by distance or hourly price
 - Availability display using sample data
 - Hourly and daily price comparison
-- Mock booking with local cost calculation, validation, and duplicate-overlap protection
+- Mock booking with local cost calculation, past-date and same-day ended-slot validation, `23:59` next-day default rollover, and duplicate-overlap protection
 - Responsive browser interface
 - Sample reviews and ratings
 
@@ -40,7 +40,7 @@ Then open:
 http://localhost:8000/SmartPark.html
 ```
 
-To run the automated verification tests (Node.js 20+, no external dependencies):
+To run the automated verification tests (Node.js 20+, no external dependencies — covers search/sorting, booking validation including same-day ended-slot rejection and `23:59` next-day default rollover, overlap protection, XSS/accessibility checks, and presentation controls):
 
 ```bash
 node --test

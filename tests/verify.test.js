@@ -130,6 +130,27 @@ class FakeElement {
     }
 }
 
+function createMockDate(fixedNow) {
+    const RealDate = Date;
+    const fixedTime = fixedNow.getTime();
+    class MockDate extends RealDate {
+        constructor(...args) {
+            if (args.length === 0) {
+                super(fixedTime);
+            } else {
+                super(...args);
+            }
+        }
+        static now() {
+            return fixedTime;
+        }
+        static [Symbol.hasInstance](instance) {
+            return instance instanceof RealDate;
+        }
+    }
+    return MockDate;
+}
+
 function loadSmartParkSandbox(options = {}) {
     const elements = new Map();
     const ids = [
@@ -192,12 +213,13 @@ function loadSmartParkSandbox(options = {}) {
     };
 
     const alerts = [];
+    const SandboxDate = options.now instanceof Date ? createMockDate(options.now) : Date;
     const context = {
         document,
         window: windowObj,
         console,
         crypto: options.crypto,
-        Date,
+        Date: SandboxDate,
         Math,
         Number,
         String,
@@ -437,8 +459,9 @@ test('SmartPark avoids XSS, handles zero totalSpaces, and disables full lots', (
 });
 
 test('SmartPark booking validates fields, updates live summary, prevents overlap, and decrements spaces', () => {
-    const { context, elements, alerts } = loadSmartParkSandbox({ reducedMotion: true });
-    const today = context.formatLocalDate(new Date());
+    const fixedNow = new Date(2026, 5, 15, 8, 30);
+    const { context, elements, alerts } = loadSmartParkSandbox({ reducedMotion: true, now: fixedNow });
+    const today = context.formatLocalDate(fixedNow);
 
     // Confirming with no lot selected shows inline error instead of throwing
     context.confirmBooking();
@@ -508,9 +531,130 @@ test('SmartPark booking validates fields, updates live summary, prevents overlap
     assert.equal(vm.runInContext('currentBooking', context), null);
 });
 
+test('SmartPark rejects same-day ended slots and allows active, future-today, and tomorrow slots', () => {
+    const fixedNow = new Date(2026, 5, 15, 14, 0);
+    const { context, elements } = loadSmartParkSandbox({ now: fixedNow });
+    const today = '2026-06-15';
+    const tomorrow = '2026-06-16';
+
+    // Already-ended slot today (08:00-09:00 at 14:00) clears summary and is rejected
+    elements.get('date').value = today;
+    elements.get('entryTime').value = '08:00';
+    elements.get('exitTime').value = '09:00';
+    context.initiateBooking(1);
+    assert.equal(elements.get('summaryDuration').textContent, '---');
+    assert.equal(elements.get('summaryTotal').textContent, '₹0');
+    assert.equal(elements.get('dailyRateHint').hidden, true);
+    assert.equal(elements.get('bookingError').classList.contains('visible'), true);
+    assert.match(elements.get('bookingError').textContent, /already ended today/i);
+
+    elements.get('vehicleNo').value = 'DL-01-AB-1234';
+    elements.get('bookingName').value = 'Test User';
+    elements.get('bookingPhone').value = '9876543210';
+    elements.get('exitTime').focused = false;
+    context.confirmBooking();
+    assert.match(elements.get('bookingError').textContent, /already ended today/i);
+    assert.equal(elements.get('exitTime').focused, true);
+    assert.equal(elements.get('exitTime').getAttribute('aria-invalid'), 'true');
+    assert.equal(vm.runInContext('parkingLots[0].availableSpaces', context), 45);
+    assert.equal(elements.get('bookingPanel').classList.contains('active'), true);
+
+    // Slot ending at exact current minute (13:00-14:00 at 14:00, exitMinutes === nowMinutes) is rejected
+    elements.get('entryTime').value = '13:00';
+    elements.get('exitTime').value = '14:00';
+    elements.get('exitTime').dispatchEvent({ type: 'input' });
+    assert.equal(elements.get('summaryDuration').textContent, '---');
+    assert.equal(elements.get('summaryTotal').textContent, '₹0');
+    assert.match(elements.get('bookingError').textContent, /already ended today/i);
+
+    elements.get('exitTime').focused = false;
+    context.confirmBooking();
+    assert.match(elements.get('bookingError').textContent, /already ended today/i);
+    assert.equal(elements.get('exitTime').focused, true);
+    assert.equal(elements.get('exitTime').getAttribute('aria-invalid'), 'true');
+    assert.equal(vm.runInContext('parkingLots[0].availableSpaces', context), 45);
+
+    // Active slot still ending later today (13:00-14:01 at 14:00, exitMinutes > nowMinutes) is accepted
+    elements.get('exitTime').value = '14:01';
+    elements.get('exitTime').dispatchEvent({ type: 'input' });
+    assert.equal(elements.get('bookingError').classList.contains('visible'), false);
+    assert.equal(elements.get('summaryDuration').textContent, '1.0 hours');
+    assert.equal(elements.get('summaryTotal').textContent, '₹100');
+    context.confirmBooking();
+    assert.equal(elements.get('bookingPanel').classList.contains('active'), false);
+    assert.match(elements.get('statusMessage').textContent, /Booking confirmed/);
+    assert.equal(vm.runInContext('parkingLots[0].availableSpaces', context), 44);
+
+    // Future slot later today (15:00-17:00 at 14:00) is accepted
+    elements.get('date').value = today;
+    elements.get('entryTime').value = '15:00';
+    elements.get('exitTime').value = '17:00';
+    context.initiateBooking(1);
+    assert.equal(elements.get('bookingError').classList.contains('visible'), false);
+    assert.equal(elements.get('summaryTotal').textContent, '₹100');
+    elements.get('vehicleNo').value = 'DL-01-CD-5678';
+    elements.get('bookingName').value = 'Test User';
+    elements.get('bookingPhone').value = '9876543210';
+    context.confirmBooking();
+    assert.match(elements.get('statusMessage').textContent, /Booking confirmed/);
+    assert.equal(vm.runInContext('parkingLots[0].availableSpaces', context), 43);
+
+    // Earlier clock time on a future date (tomorrow 08:00-09:00 at 14:00) is accepted
+    elements.get('date').value = tomorrow;
+    elements.get('entryTime').value = '08:00';
+    elements.get('exitTime').value = '09:00';
+    context.initiateBooking(1);
+    assert.equal(elements.get('bookingError').classList.contains('visible'), false);
+    assert.equal(elements.get('summaryDuration').textContent, '1.0 hours');
+    assert.equal(elements.get('summaryTotal').textContent, '₹50');
+    elements.get('vehicleNo').value = 'DL-01-EF-9012';
+    elements.get('bookingName').value = 'Test User';
+    elements.get('bookingPhone').value = '9876543210';
+    context.confirmBooking();
+    assert.match(elements.get('statusMessage').textContent, /Booking confirmed/);
+    assert.equal(vm.runInContext('parkingLots[0].availableSpaces', context), 42);
+});
+
+test('SmartPark default schedule rolls over cleanly to tomorrow at 23:59', () => {
+    const at2359 = new Date(2026, 0, 5, 23, 59);
+    const { context, elements } = loadSmartParkSandbox({ now: at2359 });
+
+    assert.equal(elements.get('date').value, '2026-01-06');
+    assert.equal(elements.get('date').min, '2026-01-06');
+    assert.equal(elements.get('entryTime').value, '09:00');
+    assert.equal(elements.get('exitTime').value, '11:00');
+
+    // Booking with the rolled-over defaults succeeds immediately
+    context.initiateBooking(1);
+    assert.equal(elements.get('bookingError').classList.contains('visible'), false);
+    assert.equal(elements.get('summaryDuration').textContent, '2.0 hours');
+    assert.equal(elements.get('summaryTotal').textContent, '₹100');
+    elements.get('vehicleNo').value = 'MH-01-ZZ-9999';
+    elements.get('bookingName').value = 'Late Night User';
+    elements.get('bookingPhone').value = '9876543210';
+    context.confirmBooking();
+    assert.match(elements.get('statusMessage').textContent, /Booking confirmed/);
+    assert.equal(vm.runInContext('parkingLots[0].availableSpaces', context), 44);
+
+    // Year-end rollover at 23:59 and last valid same-day minute at 23:58
+    const yearEnd = context.getDefaultTimes(new Date(2026, 11, 31, 23, 59));
+    assert.deepEqual({ ...yearEnd }, {
+        date: '2027-01-01',
+        entryTime: '09:00',
+        exitTime: '11:00'
+    });
+    const lastSameDay = context.getDefaultTimes(new Date(2026, 0, 5, 23, 58));
+    assert.deepEqual({ ...lastSameDay }, {
+        date: '2026-01-05',
+        entryTime: '22:59',
+        exitTime: '23:59'
+    });
+});
+
 test('SmartPark fallback booking IDs remain unique without crypto.randomUUID', () => {
-    const { context, elements } = loadSmartParkSandbox({ crypto: undefined });
-    const today = context.formatLocalDate(new Date());
+    const fixedNow = new Date(2026, 5, 15, 8, 0);
+    const { context, elements } = loadSmartParkSandbox({ crypto: undefined, now: fixedNow });
+    const today = context.formatLocalDate(fixedNow);
 
     context.initiateBooking(1);
     elements.get('date').value = today;
