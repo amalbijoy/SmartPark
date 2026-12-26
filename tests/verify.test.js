@@ -509,7 +509,7 @@ test('SmartPark booking validates fields, updates live summary, prevents overlap
     context.confirmBooking();
     assert.equal(elements.get('bookingPanel').classList.contains('active'), false);
     assert.match(elements.get('statusMessage').textContent, /Booking confirmed/);
-    assert.equal(vm.runInContext('parkingLots[0].availableSpaces', context), 44);
+    assert.equal(vm.runInContext('availableForSelection(parkingLots[0])', context), 44);
     assert.equal(alerts.length, 0);
 
     // Duplicate/overlapping booking for same normalized vehicle + lot + date is blocked
@@ -522,7 +522,7 @@ test('SmartPark booking validates fields, updates live summary, prevents overlap
     elements.get('bookingPhone').value = '9876543210';
     context.confirmBooking();
     assert.match(elements.get('bookingError').textContent, /overlapping/i);
-    assert.equal(vm.runInContext('parkingLots[0].availableSpaces', context), 44);
+    assert.equal(vm.runInContext('availableForSelection(parkingLots[0])', context), 44);
 
     // Cancel closes booking panel and resets active selection
     elements.get('cancelBookingBtn').click();
@@ -550,12 +550,73 @@ test('SmartPark compares plate numbers without formatting and still allows conse
     }
     assert.equal(vm.runInContext('bookings.length', context), 1);
     assert.equal(vm.runInContext('bookings[0].vehicle', context), 'DL-01-AB-1234');
-    assert.equal(vm.runInContext('parkingLots[0].availableSpaces', context), 44);
+    assert.equal(vm.runInContext('availableForSelection(parkingLots[0])', context), 44);
     book('DL01AB1234', '11:00', '12:00');
     assert.equal(vm.runInContext('bookings.length', context), 2);
     book('A--');
     assert.match(elements.get('bookingError').textContent, /vehicle number/i);
     assert.equal(vm.runInContext('bookings.length', context), 2);
+});
+
+test('SmartPark reuses the same capacity on 46 separate dates', () => {
+    const { context, elements } = loadSmartParkSandbox({ now: new Date(2026, 5, 15, 8) });
+    for (let day = 0; day < 46; day++) {
+        elements.get('date').value = context.formatLocalDate(new Date(2026, 5, 15 + day));
+        elements.get('entryTime').value = '10:00';
+        elements.get('exitTime').value = '11:00';
+        context.initiateBooking(1);
+        elements.get('vehicleNo').value = 'DL-01-AB-1234';
+        elements.get('bookingName').value = 'Test User';
+        elements.get('bookingPhone').value = '5550100';
+        context.confirmBooking();
+        assert.equal(vm.runInContext('bookings.length', context), day + 1);
+    }
+    assert.equal(vm.runInContext('parkingLots[0].availableSpaces', context), 45);
+});
+
+test('SmartPark accounts for concurrent bookings and rechecks changed dates and times', () => {
+    const { context, elements } = loadSmartParkSandbox({ now: new Date(2026, 5, 15, 8) });
+    vm.runInContext('parkingLots[0].availableSpaces = 2', context);
+    function select(start, end) {
+        elements.get('entryTime').value = start;
+        elements.get('exitTime').value = end;
+        elements.get('exitTime').dispatchEvent({ type: 'input' });
+    }
+    function book(plate) {
+        context.initiateBooking(1);
+        elements.get('vehicleNo').value = plate;
+        elements.get('bookingName').value = 'Test User';
+        elements.get('bookingPhone').value = '5550100';
+        context.confirmBooking();
+    }
+    const button = () => elements.get('parkingResults').children[0].children[1].children[4].children[0];
+    select('10:00', '11:00');
+    book('ABC1');
+    select('11:00', '12:00');
+    book('ABC2');
+    // Only one of these two bookings is active at any given minute.
+    select('10:30', '11:30');
+    assert.equal(button().disabled, false);
+    book('ABC3');
+    assert.equal(vm.runInContext('bookings.length', context), 3);
+    assert.equal(button().disabled, true);
+    assert.equal(button().textContent, 'Full');
+    elements.get('date').value = '2026-06-16';
+    elements.get('date').dispatchEvent({ type: 'change' });
+    assert.equal(button().disabled, false);
+    context.initiateBooking(1);
+    elements.get('date').value = '2026-06-15';
+    elements.get('date').dispatchEvent({ type: 'input' });
+    elements.get('vehicleNo').value = 'ABC4';
+    elements.get('bookingName').value = 'Test User';
+    elements.get('bookingPhone').value = '5550100';
+    context.confirmBooking();
+    assert.match(elements.get('bookingError').textContent, /full/i);
+    assert.equal(vm.runInContext('bookings.length', context), 3);
+    select('12:00', '13:00');
+    assert.equal(button().disabled, false);
+    context.confirmBooking();
+    assert.equal(vm.runInContext('bookings.length', context), 4);
 });
 
 test('SmartPark rejects same-day ended slots and allows active, future-today, and tomorrow slots', () => {
@@ -610,7 +671,7 @@ test('SmartPark rejects same-day ended slots and allows active, future-today, an
     context.confirmBooking();
     assert.equal(elements.get('bookingPanel').classList.contains('active'), false);
     assert.match(elements.get('statusMessage').textContent, /Booking confirmed/);
-    assert.equal(vm.runInContext('parkingLots[0].availableSpaces', context), 44);
+    assert.equal(vm.runInContext('availableForSelection(parkingLots[0])', context), 44);
 
     // Future slot later today (15:00-17:00 at 14:00) is accepted
     elements.get('date').value = today;
@@ -624,7 +685,8 @@ test('SmartPark rejects same-day ended slots and allows active, future-today, an
     elements.get('bookingPhone').value = '9876543210';
     context.confirmBooking();
     assert.match(elements.get('statusMessage').textContent, /Booking confirmed/);
-    assert.equal(vm.runInContext('parkingLots[0].availableSpaces', context), 43);
+    assert.equal(vm.runInContext('availableForSelection(parkingLots[0])', context), 44);
+    assert.equal(vm.runInContext('bookings.length', context), 2);
 
     // Earlier clock time on a future date (tomorrow 08:00-09:00 at 14:00) is accepted
     elements.get('date').value = tomorrow;
@@ -639,7 +701,8 @@ test('SmartPark rejects same-day ended slots and allows active, future-today, an
     elements.get('bookingPhone').value = '9876543210';
     context.confirmBooking();
     assert.match(elements.get('statusMessage').textContent, /Booking confirmed/);
-    assert.equal(vm.runInContext('parkingLots[0].availableSpaces', context), 42);
+    assert.equal(vm.runInContext('availableForSelection(parkingLots[0])', context), 44);
+    assert.equal(vm.runInContext('bookings.length', context), 3);
 });
 
 test('SmartPark default schedule rolls over cleanly to tomorrow at 23:59', () => {
@@ -661,7 +724,7 @@ test('SmartPark default schedule rolls over cleanly to tomorrow at 23:59', () =>
     elements.get('bookingPhone').value = '9876543210';
     context.confirmBooking();
     assert.match(elements.get('statusMessage').textContent, /Booking confirmed/);
-    assert.equal(vm.runInContext('parkingLots[0].availableSpaces', context), 44);
+    assert.equal(vm.runInContext('availableForSelection(parkingLots[0])', context), 44);
 
     // Year-end rollover at 23:59 and last valid same-day minute at 23:58
     const yearEnd = context.getDefaultTimes(new Date(2026, 11, 31, 23, 59));

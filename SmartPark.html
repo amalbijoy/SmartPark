@@ -1133,6 +1133,38 @@
             return item;
         }
 
+        function availableForSlot(lot, date, start, end) {
+            const capacity = Math.max(0, Math.min(lot.availableSpaces, lot.totalSpaces));
+            if (!date || start === null || end === null || start >= end) return capacity;
+
+            // Use peak occupancy in the requested interval. Adjacent bookings
+            // can share a space, so count departures before arrivals at a tie.
+            const changes = [];
+            for (const booking of bookings) {
+                if (booking.lotId !== lot.id || booking.date !== date) continue;
+                const from = Math.max(start, booking.entryMinutes);
+                const to = Math.min(end, booking.exitMinutes);
+                if (from < to) changes.push([from, 1], [to, -1]);
+            }
+            changes.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+            let occupied = 0;
+            let peak = 0;
+            for (const [, delta] of changes) {
+                occupied += delta;
+                peak = Math.max(peak, occupied);
+            }
+            return Math.max(0, capacity - peak);
+        }
+
+        function availableForSelection(lot) {
+            return availableForSlot(
+                lot,
+                document.getElementById('date').value.trim(),
+                parseTimeToMinutes(document.getElementById('entryTime').value),
+                parseTimeToMinutes(document.getElementById('exitTime').value)
+            );
+        }
+
         function displayResults(results) {
             const container = document.getElementById('parkingResults');
             const countDiv = document.getElementById('resultCount');
@@ -1150,7 +1182,7 @@
 
             results.forEach(function(lot) {
                 const safeTotal = lot.totalSpaces > 0 ? lot.totalSpaces : 0;
-                const safeAvailable = Math.max(0, Math.min(lot.availableSpaces, safeTotal));
+                const safeAvailable = availableForSelection(lot);
                 const percentage = safeTotal > 0 ? Math.min(100, Math.max(0, (safeAvailable / safeTotal) * 100)) : 0;
 
                 const card = createEl('article', 'parking-card');
@@ -1354,6 +1386,7 @@
         }
 
         function handleScheduleChange() {
+            if (document.getElementById('parkingResults').children.length) searchParking();
             if (!currentBooking) return;
             clearBookingError();
             const now = new Date();
@@ -1364,6 +1397,8 @@
             updateBookingSummary(now);
             if (!schedule.valid) {
                 showBookingError(schedule.message);
+            } else if (availableForSelection(currentBooking) === 0) {
+                showBookingError('This lot is full during the selected time.');
             }
         }
 
@@ -1419,8 +1454,8 @@
                 showStatusMessage('Selected parking lot could not be found.', 'error');
                 return;
             }
-            if (lot.availableSpaces <= 0) {
-                showStatusMessage('Sorry, ' + lot.name + ' currently has no available spaces.', 'error');
+            if (availableForSelection(lot) === 0) {
+                showStatusMessage(lot.name + ' is full during the selected time.', 'error');
                 return;
             }
 
@@ -1471,11 +1506,6 @@
                 return;
             }
 
-            if (currentBooking.availableSpaces <= 0) {
-                showBookingError('Sorry, this parking lot is now full.');
-                return;
-            }
-
             const dateInput = document.getElementById('date');
             const entryInput = document.getElementById('entryTime');
             const exitInput = document.getElementById('exitTime');
@@ -1504,6 +1534,10 @@
 
             const entryMinutes = schedule.entryMinutes;
             const exitMinutes = schedule.exitMinutes;
+            if (availableForSlot(currentBooking, date, entryMinutes, exitMinutes) === 0) {
+                showBookingError('This lot is full during the selected time.');
+                return;
+            }
 
             // Retain the original plate for display and compare only its letters and digits.
             const normalizedVehicle = vehicle.replace(/[\s-]+/g, '').toUpperCase();
@@ -1565,7 +1599,6 @@
             };
 
             bookings.push(booking);
-            currentBooking.availableSpaces = Math.max(0, currentBooking.availableSpaces - 1);
 
             closeBookingPanel();
             searchParking();
