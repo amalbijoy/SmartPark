@@ -14,7 +14,7 @@ The current application is **client-side only**. It has no live occupancy feed, 
 - Maximum hourly-price filter
 - Amenity filters
 - Sort results by distance or hourly price
-- Availability display using sample data
+- Availability for the selected date and time, accounting for the busiest part of that interval
 - Hourly and daily price comparison
 - Mock booking with local cost calculation, past-date and same-day ended-slot validation, `23:59` next-day default rollover, and duplicate-overlap protection
 - Responsive browser interface
