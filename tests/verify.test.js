@@ -531,6 +531,33 @@ test('SmartPark booking validates fields, updates live summary, prevents overlap
     assert.equal(vm.runInContext('currentBooking', context), null);
 });
 
+test('SmartPark compares plate numbers without formatting and still allows consecutive slots', () => {
+    const { context, elements } = loadSmartParkSandbox({ now: new Date(2026, 5, 15, 8) });
+    function book(plate, start = '10:00', end = '11:00') {
+        context.initiateBooking(1);
+        const fields = {
+            date: '2026-06-15', entryTime: start, exitTime: end,
+            vehicleNo: plate, bookingName: 'Test User', bookingPhone: '5550100'
+        };
+        for (const [id, value] of Object.entries(fields)) elements.get(id).value = value;
+        context.confirmBooking();
+    }
+
+    book('DL-01-AB-1234');
+    for (const plate of ['DL01AB1234', 'dl 01 ab 1234', 'DL 01-AB 1234']) {
+        book(plate);
+        assert.match(elements.get('bookingError').textContent, /overlapping/i);
+    }
+    assert.equal(vm.runInContext('bookings.length', context), 1);
+    assert.equal(vm.runInContext('bookings[0].vehicle', context), 'DL-01-AB-1234');
+    assert.equal(vm.runInContext('parkingLots[0].availableSpaces', context), 44);
+    book('DL01AB1234', '11:00', '12:00');
+    assert.equal(vm.runInContext('bookings.length', context), 2);
+    book('A--');
+    assert.match(elements.get('bookingError').textContent, /vehicle number/i);
+    assert.equal(vm.runInContext('bookings.length', context), 2);
+});
+
 test('SmartPark rejects same-day ended slots and allows active, future-today, and tomorrow slots', () => {
     const fixedNow = new Date(2026, 5, 15, 14, 0);
     const { context, elements } = loadSmartParkSandbox({ now: fixedNow });

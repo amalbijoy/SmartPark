@@ -1505,7 +1505,9 @@
             const entryMinutes = schedule.entryMinutes;
             const exitMinutes = schedule.exitMinutes;
 
-            if (vehicle.length < 3 || !/[A-Za-z0-9]/.test(vehicle)) {
+            // Retain the original plate for display and compare only its letters and digits.
+            const normalizedVehicle = vehicle.replace(/[\s-]+/g, '').toUpperCase();
+            if (!/^[A-Z0-9]{3,}$/.test(normalizedVehicle)) {
                 showBookingError('Please enter a valid vehicle number.', vehicleInput);
                 return;
             }
@@ -1521,7 +1523,6 @@
                 return;
             }
 
-            const normalizedVehicle = vehicle.replace(/\s+/g, '').toUpperCase();
             const hasOverlap = bookings.some(function(existing) {
                 return (
                     existing.lotId === currentBooking.id &&
