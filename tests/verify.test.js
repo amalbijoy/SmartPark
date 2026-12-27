@@ -158,7 +158,7 @@ function loadSmartParkSandbox(options = {}) {
         'amenityChips', 'currentTime', 'statusMessage', 'resultCount', 'sortDistanceBtn',
         'sortPriceBtn', 'parkingResults', 'bookingPanel', 'bookingHeading', 'bookingError',
         'bookingForm', 'bookingSpot', 'vehicleNo', 'bookingName', 'bookingPhone',
-        'summaryEntry', 'summaryExit', 'summaryDuration', 'summaryRate', 'summaryTotal',
+        'summaryEntry', 'summaryExit', 'summaryDuration', 'summaryBilled', 'summaryRate', 'summaryTotal',
         'dailyRateHint', 'cancelBookingBtn'
     ];
     for (const id of ids) {
@@ -619,6 +619,27 @@ test('SmartPark accounts for concurrent bookings and rechecks changed dates and 
     assert.equal(vm.runInContext('bookings.length', context), 4);
 });
 
+test('SmartPark separates exact time parked from hours charged, including partial hours', () => {
+    const { context, elements } = loadSmartParkSandbox({ now: new Date(2026, 5, 15, 8) });
+    elements.get('entryTime').value = '10:00';
+    elements.get('exitTime').value = '10:01';
+    context.initiateBooking(1);
+    for (const [exit, duration, billed, total] of [
+        ['10:01', '1 min', '1 hour', '₹50'],
+        ['10:59', '59 min', '1 hour', '₹50'],
+        ['11:00', '1 hr', '1 hour', '₹50'],
+        ['11:01', '1 hr 1 min', '2 hours', '₹100'],
+        ['12:30', '2 hr 30 min', '3 hours', '₹150'],
+        ['10:00', '---', '---', '₹0'],
+    ]) {
+        elements.get('exitTime').value = exit;
+        elements.get('exitTime').dispatchEvent({ type: 'input' });
+        assert.equal(elements.get('summaryDuration').textContent, duration);
+        assert.equal(elements.get('summaryBilled').textContent, billed);
+        assert.equal(elements.get('summaryTotal').textContent, total);
+    }
+});
+
 test('SmartPark rejects same-day ended slots and allows active, future-today, and tomorrow slots', () => {
     const fixedNow = new Date(2026, 5, 15, 14, 0);
     const { context, elements } = loadSmartParkSandbox({ now: fixedNow });
@@ -666,7 +687,7 @@ test('SmartPark rejects same-day ended slots and allows active, future-today, an
     elements.get('exitTime').value = '14:01';
     elements.get('exitTime').dispatchEvent({ type: 'input' });
     assert.equal(elements.get('bookingError').classList.contains('visible'), false);
-    assert.equal(elements.get('summaryDuration').textContent, '1.0 hours');
+    assert.equal(elements.get('summaryDuration').textContent, '1 hr 1 min');
     assert.equal(elements.get('summaryTotal').textContent, '₹100');
     context.confirmBooking();
     assert.equal(elements.get('bookingPanel').classList.contains('active'), false);
@@ -694,7 +715,7 @@ test('SmartPark rejects same-day ended slots and allows active, future-today, an
     elements.get('exitTime').value = '09:00';
     context.initiateBooking(1);
     assert.equal(elements.get('bookingError').classList.contains('visible'), false);
-    assert.equal(elements.get('summaryDuration').textContent, '1.0 hours');
+    assert.equal(elements.get('summaryDuration').textContent, '1 hr');
     assert.equal(elements.get('summaryTotal').textContent, '₹50');
     elements.get('vehicleNo').value = 'DL-01-EF-9012';
     elements.get('bookingName').value = 'Test User';
@@ -717,7 +738,7 @@ test('SmartPark default schedule rolls over cleanly to tomorrow at 23:59', () =>
     // Booking with the rolled-over defaults succeeds immediately
     context.initiateBooking(1);
     assert.equal(elements.get('bookingError').classList.contains('visible'), false);
-    assert.equal(elements.get('summaryDuration').textContent, '2.0 hours');
+    assert.equal(elements.get('summaryDuration').textContent, '2 hr');
     assert.equal(elements.get('summaryTotal').textContent, '₹100');
     elements.get('vehicleNo').value = 'MH-01-ZZ-9999';
     elements.get('bookingName').value = 'Late Night User';
