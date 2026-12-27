@@ -359,7 +359,7 @@ test('SmartPark date and time defaults stay valid same-day across midnight bound
     assert.equal(lateNight.exitTime, '23:59');
 
     const almostMidnight = context.getDefaultTimes(new Date(2026, 0, 5, 23, 55));
-    assert.equal(almostMidnight.entryTime, '22:59');
+    assert.equal(almostMidnight.entryTime, '23:55');
     assert.equal(almostMidnight.exitTime, '23:59');
     assert.ok(context.calculateDurationMinutes(almostMidnight.entryTime, almostMidnight.exitTime) > 0);
 
@@ -726,6 +726,41 @@ test('SmartPark rejects same-day ended slots and allows active, future-today, an
     assert.equal(vm.runInContext('bookings.length', context), 3);
 });
 
+test('SmartPark never backdates entry to create a minimum stay', () => {
+    const { context, elements } = loadSmartParkSandbox({ now: new Date(2026, 11, 31, 23, 58) });
+    for (let minute = 0; minute < 1439; minute++) {
+        const defaults = context.getDefaultTimes(new Date(2026, 11, 31, 0, minute));
+        assert.equal(defaults.date, '2026-12-31');
+        assert.equal(context.parseTimeToMinutes(defaults.entryTime), minute);
+        assert.equal(context.parseTimeToMinutes(defaults.exitTime), Math.min(minute + 120, 1439));
+    }
+    context.initiateBooking(1);
+    assert.equal(elements.get('summaryDuration').textContent, '1 min');
+    assert.equal(elements.get('summaryBilled').textContent, '1 hour');
+});
+
+test('SmartPark validates phone punctuation as well as digit count before recording a booking', () => {
+    const { context, elements } = loadSmartParkSandbox({ now: new Date(2026, 11, 27, 10) });
+    let count = 0;
+    function book(phone) {
+        context.initiateBooking(1);
+        elements.get('bookingName').value = 'Test User';
+        elements.get('vehicleNo').value = 'TEST' + count;
+        elements.get('bookingPhone').value = phone;
+        context.confirmBooking();
+        return vm.runInContext('bookings.length', context);
+    }
+    for (const phone of ['12++34++567', '++1234567', '123+4567', '1234567+', '(1234567',
+                         '12..34-567', '123456', '+1234567890123456', '555 ABC 0100']) {
+        assert.equal(book(phone), 0, phone);
+        assert.match(elements.get('bookingError').textContent, /phone/i);
+    }
+    for (const phone of ['5550100', '(555) 123-4567', '+91 98765 43210', '+1 (555) 123-4567',
+                         '555.123.4567', '+123456789012345']) {
+        assert.equal(book(phone), ++count, phone);
+    }
+});
+
 test('SmartPark default schedule rolls over cleanly to tomorrow at 23:59', () => {
     const at2359 = new Date(2026, 0, 5, 23, 59);
     const { context, elements } = loadSmartParkSandbox({ now: at2359 });
@@ -757,7 +792,7 @@ test('SmartPark default schedule rolls over cleanly to tomorrow at 23:59', () =>
     const lastSameDay = context.getDefaultTimes(new Date(2026, 0, 5, 23, 58));
     assert.deepEqual({ ...lastSameDay }, {
         date: '2026-01-05',
-        entryTime: '22:59',
+        entryTime: '23:58',
         exitTime: '23:59'
     });
 });

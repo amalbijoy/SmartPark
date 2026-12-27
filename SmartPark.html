@@ -974,18 +974,10 @@
                 };
             }
 
-            let entryMinutes = nowMinutes;
-            let exitMinutes = nowMinutes + 120;
-
-            if (exitMinutes > maxEndMinutes) {
-                exitMinutes = maxEndMinutes;
-                entryMinutes = Math.min(nowMinutes, exitMinutes - 60);
-            }
-
             return {
                 date: formatLocalDate(current),
-                entryTime: formatMinutesAsTime(entryMinutes),
-                exitTime: formatMinutesAsTime(exitMinutes)
+                entryTime: formatMinutesAsTime(nowMinutes),
+                exitTime: formatMinutesAsTime(Math.min(nowMinutes + 120, maxEndMinutes))
             };
         }
 
@@ -1569,8 +1561,11 @@
             }
 
             const phoneDigits = phone.replace(/\D/g, '');
-            if (!/^[+\d\s().-]+$/.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 15) {
-                showBookingError('Please enter a valid phone number (7 to 15 digits).', phoneInput);
+            // Accept a leading plus and a parenthesized area code, with
+            // spaces, dots or hyphens between groups of digits.
+            const phoneFormat = /^\+?(?:\d+[\s.-]?)?(?:\(\d+\)[\s.-]?)?\d+(?:[\s.-]\d+)*$/;
+            if (phoneDigits.length < 7 || phoneDigits.length > 15 || !phoneFormat.test(phone)) {
+                showBookingError('Enter a phone number with 7 to 15 digits. A single + is allowed at the start.', phoneInput);
                 return;
             }
 
