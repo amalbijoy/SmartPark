@@ -787,6 +787,10 @@
                             <span class="summary-value" id="summaryDuration">---</span>
                         </div>
                         <div class="summary-item">
+                            <span class="summary-label">Billed time:</span>
+                            <span class="summary-value" id="summaryBilled">---</span>
+                        </div>
+                        <div class="summary-item">
                             <span class="summary-label">Rate:</span>
                             <span class="summary-value" id="summaryRate">---</span>
                         </div>
@@ -1321,13 +1325,23 @@
             return diffMinutes / 60;
         }
 
+        function formatDuration(minutes) {
+            const hours = Math.floor(minutes / 60);
+            const remainder = minutes % 60;
+            if (!hours) return remainder + ' min';
+            return hours + ' hr' + (remainder ? ' ' + remainder + ' min' : '');
+        }
+
+        function billedHours(minutes) {
+            return Math.ceil(minutes / 60);
+        }
+
         function calculateCost(start, end, hourlyRate) {
             const diffMinutes = calculateDurationMinutes(start, end);
             if (diffMinutes === null || diffMinutes <= 0 || !Number.isFinite(hourlyRate) || hourlyRate < 0) {
                 return null;
             }
-            const billedHours = Math.floor((diffMinutes + 59) / 60);
-            return billedHours * hourlyRate;
+            return billedHours(diffMinutes) * hourlyRate;
         }
 
         function validateBookingSchedule(date, entryTime, exitTime, now) {
@@ -1409,6 +1423,7 @@
             const summaryEntry = document.getElementById('summaryEntry');
             const summaryExit = document.getElementById('summaryExit');
             const summaryDuration = document.getElementById('summaryDuration');
+            const summaryBilled = document.getElementById('summaryBilled');
             const summaryRate = document.getElementById('summaryRate');
             const summaryTotal = document.getElementById('summaryTotal');
             const dailyRateHint = document.getElementById('dailyRateHint');
@@ -1416,6 +1431,7 @@
             summaryEntry.textContent = entry || '---';
             summaryExit.textContent = exit || '---';
             summaryDuration.textContent = '---';
+            summaryBilled.textContent = '---';
             summaryTotal.textContent = '₹0';
             dailyRateHint.textContent = '';
             dailyRateHint.hidden = true;
@@ -1432,12 +1448,13 @@
                 return null;
             }
 
-            const hours = schedule.diffMinutes / 60;
             const cost = calculateCost(entry, exit, currentBooking.hourlyRate);
             if (cost === null) {
                 return null;
             }
-            summaryDuration.textContent = hours.toFixed(1) + ' hours';
+            const hours = billedHours(schedule.diffMinutes);
+            summaryDuration.textContent = formatDuration(schedule.diffMinutes);
+            summaryBilled.textContent = hours + (hours === 1 ? ' hour' : ' hours');
             summaryTotal.textContent = '₹' + cost;
 
             if (cost > currentBooking.dailyRate) {
